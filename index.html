@@ -3,638 +3,441 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>이음 E-UM 시연</title>
-<meta name="claude:search" content="이음(E-UM)은 응급환자를 어느 병원으로 옮길지 점수로 보여주는 학생 시연용 화면이다. 상단의 상황 버튼을 누르면 구급대원 앱, 지도, 점수표, 효과 비교 카드가 함께 바뀐다. 모든 병원과 수치는 가상이다.">
+<title>이음 E-UM 응급 이송 도우미</title>
+<meta name="claude:search" content="이음(E-UM)은 응급환자를 지금 치료할 수 있는 병원으로 연결하는 과정을 점수로 보여주는 학생 시연용 화면이다. 상황 버튼과 조절 막대를 움직이면 구급대원 앱과 AI 분석 상황판이 함께 바뀐다. 모든 병원과 수치는 가상이다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-/* 배치: 고정 상단 바 + 왼쪽 38% 스마트폰, 오른쪽 62% 상황판. 900px 미만은 탭 전환 */
+/* 배치: 상단 바(상황 버튼) + 왼쪽 38% 스마트폰, 오른쪽 62% 상황판. 900px 미만은 탭 전환 */
 :root{
   color-scheme:light;
-  --bg:#eef2f6; --card:#ffffff; --ink:#0f1f33; --muted:#5a6b82; --line:#dde4ed;
-  --brand:#1456d9; --brand-soft:#e8f0ff; --navy:#0c1b30;
-  --good:#0b7a53; --good-soft:#e3f5ee; --warn:#9a6200; --warn-soft:#fff2d6; --bad:#c22f37; --bad-soft:#fdeaea;
-  --shadow:0 1px 2px rgba(15,31,51,.06),0 8px 24px rgba(15,31,51,.07);
-  --top:120px;
+  --bg:#edf1f5; --card:#fff; --ink:#101d2e; --muted:#5b6b80; --line:#dce3ec; --navy:#0b1a30;
+  --brand:#1257c9; --brand-soft:#e9f0fd;
+  --good:#0a7a52; --good-soft:#e2f4ec; --warn:#925a00; --warn-soft:#fdf0d5; --bad:#bf2b34; --bad-soft:#fce8e9;
+  --shadow:0 1px 2px rgba(16,29,46,.05),0 10px 28px rgba(16,29,46,.07);
   --font:"IBM Plex Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --level:var(--good); --level-soft:var(--good-soft);
 }
+body[data-level=warn]{--level:var(--warn);--level-soft:var(--warn-soft)}
+body[data-level=bad]{--level:var(--bad);--level-soft:var(--bad-soft)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);word-break:keep-all;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-
-.top{position:sticky;top:0;z-index:20;box-shadow:0 6px 20px rgba(12,27,48,.18)}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;padding:12px 28px;background:var(--navy);color:#fff}
-.logo{font-size:23px;font-weight:700;line-height:1.2}
-.tagline{font-size:13px;color:#b9c8dd}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.badges span{font-size:12px;border:1px solid #3d557d;border-radius:99px;padding:2px 10px;color:#dbe6f7}
-.badges .demo{border-color:#8a7440;color:#ffe2a3}
-.switch small{display:block;font-size:12px;color:#b9c8dd;margin-bottom:4px}
-.switch div{display:flex;gap:8px}
-.switch button{background:#172a49;border:1px solid #35507a;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;white-space:nowrap}
-.switch button[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
-.switch button[data-s=urgent][aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
-.tabs{display:none}
-main{display:grid;grid-template-columns:38fr 62fr;gap:24px;padding:20px 28px;max-width:1800px;margin:0 auto;align-items:start}
-
-.phone-col{position:sticky;top:calc(var(--top) + 16px);display:flex;justify-content:center}
-.phone{width:100%;max-width:400px;height:calc(100vh - var(--top) - 32px);min-height:520px;max-height:860px;background:#0a0f18;border-radius:48px;padding:11px;box-shadow:0 30px 60px rgba(12,27,48,.28),inset 0 0 0 2px #39465c}
-.screen{height:100%;background:#f6f8fb;border-radius:38px;overflow:hidden;display:flex;flex-direction:column}
-.status{display:flex;justify-content:space-between;align-items:center;padding:10px 24px 6px;font-size:12px;font-weight:600}
-.island{width:92px;height:24px;border-radius:20px;background:#0a0f18}
-.app{flex:1;overflow-y:auto;padding:6px 16px 20px;display:flex;flex-direction:column;gap:12px}
-.app h1{font-size:18px}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h2{font-size:15px;font-weight:700}
 .sub{font-size:12.5px;color:var(--muted)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);flex-shrink:0}
-.hero{display:flex;gap:14px;align-items:center}
-.ring{--p:80;--c:var(--good);width:104px;height:104px;flex-shrink:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#e7ecf3 0);display:grid;place-items:center}
-.ring div{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center;line-height:1.1}
-.ring b{font-size:27px;font-variant-numeric:tabular-nums}
-.ring span{font-size:11px;color:var(--muted)}
-.hosp{font-size:18px;font-weight:700;line-height:1.3;margin:4px 0}
-.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--good-soft);color:var(--good)}
-.chip.warn{background:var(--warn-soft);color:var(--warn)}
-.chip.bad{background:var(--bad-soft);color:var(--bad)}
-h2{font-size:14px;font-weight:700}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;max-width:1640px;margin:0 auto;padding:12px 28px;min-height:76px}
+.brand{display:flex;gap:12px;align-items:center}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--brand);display:grid;place-items:center;flex-shrink:0}
+.brand b{display:block;font-size:20px;line-height:1.25}
+.brand span{display:block;font-size:12.5px;color:#aebfd8}
+.scenes{display:flex;gap:6px;background:#162a47;padding:5px;border-radius:14px}
+.scenes button{border:0;background:none;color:#d5e1f3;border-radius:10px;padding:9px 16px;font-weight:600;white-space:nowrap}
+.scenes button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:var(--dot)}
+.scenes button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.tabs{display:none}
+
+main{display:grid;grid-template-columns:minmax(370px,38fr) minmax(0,62fr);gap:24px;max-width:1640px;margin:0 auto;padding:24px 28px 32px;align-items:start}
+
+/* 왼쪽: 스마트폰 */
+.phone-col{position:sticky;top:100px;display:flex;justify-content:center}
+.phone{width:100%;max-width:400px;height:calc(100vh - 124px);min-height:600px;max-height:860px;background:#0a0f18;border-radius:50px;padding:11px;box-shadow:0 30px 60px rgba(11,26,48,.28),inset 0 0 0 2px #3a475d}
+.screen{height:100%;background:#f5f7fa;border-radius:40px;overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;align-items:center;padding:9px 26px 4px;font-size:12px;font-weight:600}
+.island{width:96px;height:26px;border-radius:20px;background:#0a0f18}
+.signal{display:flex;gap:2px;align-items:flex-end;height:11px}
+.signal i{width:3px;background:var(--ink);border-radius:1px}
+.apphead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 18px 10px}
+.apphead h1{font-size:17px}
+.pill{border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;background:var(--level-soft);color:var(--level);white-space:nowrap}
+.scroll{flex:1;overflow-y:auto;padding:0 14px 14px;display:flex;flex-direction:column;gap:11px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);flex-shrink:0;min-width:0}
+.patient{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.patient strong{display:block;font-size:14.5px}
+.ktas{flex-shrink:0;text-align:center;border-radius:12px;background:var(--navy);color:#fff;padding:6px 11px;line-height:1.2}
+.ktas b{display:block;font-size:19px}
+.ktas span{font-size:10px;color:#c3d2ea}
+.hero{background:var(--level-soft);border-color:var(--level)}
+.hero .row{display:flex;gap:14px;align-items:center}
+.ring{width:108px;height:108px;flex-shrink:0;border-radius:50%;background:conic-gradient(var(--level) calc(var(--p)*1%),#fff 0);display:grid;place-items:center}
+.ring div{width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center;line-height:1.1}
+.ring b{font-size:32px;color:var(--level)}
+.ring span{font-size:10.5px;color:var(--muted)}
+.hosp{font-size:19px;font-weight:700}
+.verdict{margin-top:10px;font-weight:700;color:var(--level);font-size:14.5px}
 ol{list-style:none;display:grid;gap:10px;margin-top:10px}
-ol li{display:flex;gap:10px;align-items:flex-start}
-ol i{font-style:normal;width:24px;height:24px;flex-shrink:0;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;display:grid;place-items:center}
-ol strong{display:block;font-size:14px}
-ol small{color:var(--muted);font-size:12px}
-.btn{width:100%;flex-shrink:0;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;font-weight:700}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn:active{transform:translateY(1px)}
-.say{font-size:13px;background:var(--brand-soft);border-radius:12px;padding:10px 12px;flex-shrink:0}
+ol li{display:flex;gap:10px;align-items:flex-start;min-width:0}
+ol i{font-style:normal;width:26px;height:26px;flex-shrink:0;border-radius:9px;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;display:grid;place-items:center}
+ol li:first-child i{background:var(--level);color:#fff}
+ol strong{display:block;font-size:14.5px}
+ol small{display:block;font-size:12px;color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.checks{display:grid;gap:6px;margin-top:10px}
+.checks label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:8px 11px;font-size:13.5px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}
+.checks label:has(input:not(:checked)){border-style:dashed;border-color:#c99633;background:#fffaf0}
+.checks em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--warn)}
+.checks input:checked~em{display:none}
+.say{font-size:12.5px;background:var(--navy);color:#fff;border-radius:12px;padding:9px 12px;flex-shrink:0}
 .say:empty{display:none}
-.btn.primary.playing{background:var(--bad);border-color:var(--bad)}
+.dock{border-top:1px solid var(--line);background:#fff;padding:10px 14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px;font-weight:700;font-size:13.5px;min-height:44px}
+.btn:hover{border-color:var(--brand)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{grid-column:1/-1;background:var(--brand);border-color:var(--brand);color:#fff;font-size:15px;min-height:50px}
+.btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 
-.board{display:grid;gap:18px;min-width:0}
+/* 오른쪽: 상황판 */
+.board{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 .board .box{padding:20px;border-radius:20px}
-.verdict{display:flex;gap:14px;align-items:center;border-left:6px solid var(--good)}
-.verdict.warn{border-left-color:#e0a100}
-.verdict.bad{border-left-color:var(--bad)}
-.verdict p{font-size:clamp(17px,1.5vw,23px);font-weight:700;line-height:1.4}
-.ai{width:46px;height:46px;border-radius:14px;background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center;flex-shrink:0}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.head h2{font-size:16px}
-.factor{margin-bottom:14px}
-.factor>div:first-child{display:flex;justify-content:space-between;font-weight:600;font-size:13.5px;margin-bottom:5px}
-.factor em{font-style:normal;color:var(--muted);font-weight:500}
-.bar{display:grid;grid-template-columns:18px 1fr 70px;gap:8px;align-items:center;font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
-.track{height:9px;background:#edf1f6;border-radius:9px;overflow:hidden}
-.fill{height:100%;background:#8c9bb1;border-radius:9px;transition:width .6s}
-.fill.ours{background:var(--brand)}
-.bar span:last-child{text-align:right;color:var(--muted)}
-.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 32px}
-.sliders label{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
-.sliders output{color:var(--brand);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--brand);height:28px}
-.toggle{display:flex;gap:10px;align-items:center;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-weight:600;cursor:pointer}
-.toggle input{width:20px;height:20px;accent-color:var(--bad)}
-.toggle:has(input:checked){background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
-.metric{border:1px solid var(--line);border-radius:16px;padding:16px}
-.metric h3{font-size:14px}
-.delta{font-size:32px;font-weight:700;line-height:1.3;margin:4px 0 8px;color:var(--good);font-variant-numeric:tabular-nums}
-.delta.same{color:var(--muted)}
-.delta.worse{color:var(--bad)}
-.vs{display:grid;grid-template-columns:64px 1fr 52px;gap:8px;align-items:center;font-size:12.5px;margin-top:6px}
-.vs span:last-child{text-align:right;font-weight:700}
-.note{font-size:12.5px;color:var(--muted)}
-.center{text-align:center}
-
-.loading{position:fixed;inset:var(--top) 0 0 0;z-index:15;display:grid;place-content:center;justify-items:center;gap:16px;background:rgba(238,242,246,.86);backdrop-filter:blur(6px);font-size:18px;font-weight:700;text-align:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-.loading.on{opacity:1;visibility:visible}
-.spin{width:54px;height:54px;border-radius:50%;border:5px solid #cfdaf0;border-top-color:var(--brand);animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.pop{animation:pop .5s both}
-@keyframes pop{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:none}}
-
-/* 지도: 높이를 고정하고, 실제 지도가 뜨기 전에는 직접 그린 지도를 보여줌 */
-.mapbox{position:relative;z-index:0;isolation:isolate;height:340px;border-radius:12px;overflow:hidden;background:#eaf0f6}
-.mapbox>svg{display:block;width:100%;height:100%}
-.mapbox>svg [data-h]{cursor:pointer}
-#realmap{position:absolute;inset:0;visibility:hidden}
-.mapbox.live #realmap{visibility:visible}
-.mapbox.live>svg{visibility:hidden}
-.pin{width:30px;height:30px;border-radius:50%;background:#6d7d95;color:#fff;border:3px solid #fff;display:grid;place-items:center;font:700 13px var(--font);box-shadow:0 3px 10px rgba(15,31,51,.35)}
-.pin.pick{background:var(--brand)}
-.pin.off{background:var(--bad)}
-.pin.me{background:var(--navy)}
-.detail{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);font-size:13px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.tiles div{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;color:var(--muted)}
-.tiles b{display:block;font-size:24px;color:var(--ink);line-height:1.3;font-variant-numeric:tabular-nums}
-.rank{display:grid;gap:6px}
-.rank button{display:grid;grid-template-columns:62px 1fr 54px;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:7px 8px;font-size:13px;font-weight:600}
-.rank button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
-.rank button span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.rank .track,.rank .fill{display:block}
-.rank button[aria-pressed=true] .fill{background:var(--brand)}
-.hours{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:190px}
-.hours div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--muted);min-width:0}
-.hours i{display:block;width:100%;background:#b5c2d6;border-radius:6px 6px 0 0}
-.hours .peak i{background:var(--brand)}
-.hours .peak{color:var(--ink);font-weight:700}
-
-/* 판단 결과(안심·주의·위험)에 따라 상황판 색이 함께 바뀜 */
-body{--level:var(--good)}
-body[data-level=warn]{--level:#d99200}
-body[data-level=bad]{--level:var(--bad)}
-.bar.pick .fill,.pin.pick,.rank button[aria-pressed=true] .fill,.hours .peak i{background:var(--level)}
-.board .box{border-top:3px solid var(--level)}
-.total{display:flex;align-items:baseline;gap:8px;color:var(--level);margin-bottom:8px}
-.total b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
-.total span{font-weight:700}
-.weights{display:flex;gap:2px;margin-bottom:16px;font-size:11px;font-weight:700;color:#fff;text-align:center}
-.weights span{background:var(--navy);padding:4px 0;border-radius:6px;white-space:nowrap;overflow:hidden}
+.board h2{font-size:16px}
+.explain{display:flex;gap:16px;align-items:center;border-left:6px solid var(--level)}
+.ai{width:46px;height:46px;flex-shrink:0;border-radius:14px;background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center}
+.explain p{font-size:clamp(16px,1.4vw,21px);font-weight:700;line-height:1.45}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.map{margin-top:12px;border-radius:14px;overflow:hidden;background:#e8eef5}
+.map svg{display:block;width:100%;height:auto;font-family:var(--font)}
+.ctl{display:grid;gap:11px;margin-top:12px}
+.ctl label,.ctl .lab{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}
+.ctl output{color:var(--brand);font-weight:700}
+input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#eef2f7;padding:4px;border-radius:13px;margin-top:6px}
+.seg button{border:0;background:none;border-radius:10px;padding:8px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(16,29,46,.18);color:var(--brand)}
+.factor{margin-top:14px}
+.factor .t{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:13.5px}
+.factor .t b{white-space:nowrap}
+.track{height:10px;border-radius:9px;background:#edf1f6;overflow:hidden;margin:5px 0 3px}
+.fill{height:100%;border-radius:9px;background:var(--brand);transition:width .4s}
+.cap{margin-top:14px;padding:10px 13px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-weight:700;font-size:13px}
+.cap[hidden]{display:none}
+.sum{font-size:13px;font-weight:700;color:var(--level)}
+.compare{display:grid;gap:12px;margin-top:12px}
+.h{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.h.on{border:2px solid var(--brand);padding:13px 15px}
+.h .t{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.h .num{font-size:34px;font-weight:700;line-height:1.1}
+.num.good{color:var(--good)} .num.warn{color:var(--warn)} .num.bad{color:var(--bad)}
+.h dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;font-size:13px}
+.h dt{font-size:11.5px;color:var(--muted)}
+.h dd{font-weight:700}
+.tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--brand-soft);color:var(--brand);margin-left:8px;white-space:nowrap}
+.foot{text-align:center;font-size:12.5px;color:var(--muted)}
 
 @media (max-width:899px){
-  .tiles{grid-template-columns:1fr}
-  .mapbox{height:300px}
-  header{padding:10px 16px}
-  .logo{font-size:19px}
-  .tagline,.badges span:not(.demo),.switch small{display:none}
-  .switch,.switch div{width:100%}
-  .switch button{flex:1;padding:8px 2px;font-size:13px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 16px;background:var(--bg)}
-  .tabs button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-weight:700}
-  .tabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
-  main{display:block;padding:14px 16px 28px}
+  body{font-size:16px}
+  .bar{padding:10px 14px;gap:10px;min-height:0}
+  .mark{width:34px;height:34px}
+  .brand b{font-size:18px}
+  .brand span{display:none}
+  .scenes{width:100%}
+  .scenes button{flex:1;padding:9px 2px;font-size:13.5px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-bottom:1px solid var(--line)}
+  .tabs button{border:0;background:none;padding:13px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+  .tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+  main{display:block;padding:14px 12px 28px}
   body[data-tab=app] .board,body[data-tab=board] .phone-col{display:none}
   .phone-col{position:static}
-  .phone{max-width:520px;height:auto;min-height:0;max-height:none;background:none;box-shadow:none;padding:0;border-radius:0}
+  .phone{max-width:520px;height:auto;min-height:0;max-height:none;background:none;padding:0;box-shadow:none;border-radius:0}
   .screen{background:none;border-radius:0;overflow:visible}
   .status{display:none}
-  .app{overflow:visible;padding:0}
+  .apphead{padding:2px 4px 12px}
+  .scroll{overflow:visible;padding:0 0 12px}
+  .dock{position:sticky;bottom:0;margin:0 -12px -28px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
   .board .box{padding:16px}
   .two{grid-template-columns:minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body data-tab="app">
+<body data-tab="app" data-level="good">
 
-<div class="top" id="top">
-  <header>
-    <div>
-      <div class="logo">이음 (E-UM)</div>
-      <div class="tagline">환자와 치료를 가장 빠르게 잇는 응급 이송 도우미</div>
-      <div class="badges">
-        <span>🚑 사용자: 35세 응급구조대원</span>
-        <span>🧑‍🦳 대상 시민: 뇌졸중 의심 환자</span>
-        <span class="demo">학생 시연용 · 가상 데이터</span>
+<header class="top">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg>
       </div>
+      <div><b>이음 E-UM</b><span>지금 이 환자를 치료할 수 있는 병원을 이어줍니다</span></div>
     </div>
-    <div class="switch">
-      <small>발표 시연용 상황 전환</small>
-      <div role="group" aria-label="발표 시연용 상황 전환">
-        <button data-s="normal">1. 평상시</button>
-        <button data-s="caution">2. 주의 상황</button>
-        <button data-s="urgent">3. 긴급 상황</button>
-      </div>
+    <div class="scenes" role="group" aria-label="대표 상황 선택">
+      <button type="button" data-scene="normal" style="--dot:#35c48b">평상시</button>
+      <button type="button" data-scene="caution" style="--dot:#f0ac2b">주의 필요</button>
+      <button type="button" data-scene="urgent" style="--dot:#ee5a62">긴급 상황</button>
     </div>
-  </header>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="app" aria-selected="true">구급대원 앱</button>
-    <button role="tab" data-tab="board" aria-selected="false">AI 분석판</button>
-  </nav>
-</div>
-
-<div class="loading" id="loading" role="status"><div class="spin"></div><p id="loadingText"></p></div>
+  </div>
+</header>
+<nav class="tabs" role="tablist" style="position:relative">
+  <button type="button" role="tab" data-tab="app" aria-selected="true">시민 앱</button>
+  <button type="button" role="tab" data-tab="board" aria-selected="false">AI 분석판</button>
+</nav>
 
 <main>
-  <section class="phone-col" aria-label="구급대원 앱 화면">
+  <section class="phone-col" aria-label="시민 앱 화면, 구급대원용">
     <div class="phone"><div class="screen">
-      <div class="status"><span>14:05</span><span class="island"></span><span>5G ▮▮▮</span></div>
-      <div class="app">
-        <div>
-          <h1>뇌졸중 의심 환자 이송</h1>
-          <p class="sub">68세 · 말이 어눌하고 한쪽 팔에 힘이 없음 (가상)</p>
+      <div class="status" aria-hidden="true"><span>14:05</span><span class="island"></span><span class="signal"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span></div>
+      <div class="apphead"><h1>구급대원 앱</h1><span class="pill" id="pill">원활</span></div>
+      <div class="scroll">
+        <div class="box patient">
+          <div><strong id="case">교통사고 환자 이송</strong><span class="sub" id="caseSub">45세 · 오토바이 사고 (가상)</span></div>
+          <div class="ktas"><b id="ktas">4</b><span>Pre-KTAS</span></div>
         </div>
         <div class="box hero">
-          <div class="ring" id="ring"><div><b id="score"></b><span>/ 100점</span></div></div>
-          <div>
-            <span class="chip" id="chip"></span>
-            <p class="hosp" id="hosp"></p>
-            <p class="sub" id="eta"></p>
+          <div class="row">
+            <div class="ring" id="ring"><div><b id="score">97</b><span>/ 100점</span></div></div>
+            <div><span class="sub">지금 향하는 병원</span><p class="hosp" id="hosp">A병원</p><p class="sub" id="eta">도착 예정 14분</p></div>
           </div>
+          <p class="verdict" id="verdict">바로 이송하세요</p>
         </div>
+        <p class="say" id="say" aria-live="polite"></p>
         <div class="box">
           <h2>지금 할 행동 3가지</h2>
           <ol id="actions"></ol>
         </div>
-        <button class="btn primary" id="speak">🔊 음성으로 안내 듣기</button>
-        <button class="btn" id="family">👪 보호자에게 쉬운 말로 안내</button>
-        <button class="btn" id="notify">🏥 병원에 도착 예정 알리기</button>
-        <p class="say" id="say" aria-live="polite"></p>
+        <div class="box">
+          <div class="head"><h2>인계 정보 확인</h2><span class="sub" id="infoCount"></span></div>
+          <div class="checks" id="checks"></div>
+        </div>
+      </div>
+      <div class="dock">
+        <button type="button" class="btn primary" id="request">병원 수용 요청</button>
+        <button type="button" class="btn" id="other">다음 병원 보기</button>
+        <button type="button" class="btn" id="voice" aria-pressed="false">음성 안내 켜기</button>
       </div>
     </div></div>
   </section>
 
   <section class="board" aria-label="AI 도시 분석 상황판">
-    <div class="box verdict" id="verdict">
-      <div class="ai">AI</div>
+    <div class="box explain">
+      <div class="ai" aria-hidden="true">AI</div>
       <div><p id="line"></p><span class="sub" id="why"></span></div>
     </div>
 
     <div class="two">
       <div class="box">
-        <div class="head"><h2>도시 이송 지도</h2><span class="sub">색 선이 추천 경로</span></div>
-        <div class="mapbox" id="mapbox">
-        <svg viewBox="0 0 400 300" role="group" aria-label="구급차와 가상 병원 5곳의 약식 지도">
-          <rect width="400" height="300" fill="#eaf0f6"/>
-          <path d="M-10 215C90 190 150 260 260 240S370 190 410 200" fill="none" stroke="#c5ddf3" stroke-width="26"/>
-          <g stroke="#fff" stroke-width="11" fill="none"><path d="M0 80H400M0 165H400M75 0V300M205 0V300M320 0V300"/></g>
-          <path id="routeA" d="M75 165V80H205" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path id="routeB" d="M75 165H320V80" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <g font-size="13" font-weight="700" text-anchor="middle" fill="#0f1f33">
-            <circle cx="75" cy="165" r="15" fill="#0c1b30"/><text x="75" y="170" fill="#fff">🚑</text><text x="75" y="197">현재 위치</text>
-            <g data-h="A"><circle id="pinA" cx="205" cy="80" r="16"/><text x="205" y="85" fill="#fff">A</text><text id="mapA" x="205" y="52"></text></g>
-            <g data-h="B"><circle id="pinB" cx="320" cy="80" r="16"/><text x="320" y="85" fill="#fff">B</text><text id="mapB" x="320" y="52"></text></g>
-            <g data-h="C"><circle cx="140" cy="255" r="14" fill="#6d7d95"/><text x="140" y="260" fill="#fff">C</text></g>
-            <g data-h="D"><circle cx="355" cy="255" r="14" fill="#6d7d95"/><text x="355" y="260" fill="#fff">D</text></g>
-            <g data-h="E"><circle cx="40" cy="42" r="14" fill="#6d7d95"/><text x="40" y="47" fill="#fff">E</text></g>
-          </g>
-        </svg>
-        <div id="realmap" aria-label="실제 지도 위의 가상 병원 위치"></div>
+        <div class="head"><h2>도시 이송 지도</h2><span class="sub">가상 도시 · 굵은 선이 현재 경로</span></div>
+        <div class="map">
+          <svg viewBox="0 0 400 320" role="img" aria-label="구급차에서 A병원과 B병원까지의 가상 경로 지도">
+            <rect width="400" height="320" fill="#e8eef5"/>
+            <path d="M-10 262C80 232 160 300 260 278S370 232 410 244" fill="none" stroke="#bfdaf3" stroke-width="28"/>
+            <g fill="#dbe9dc"><rect x="96" y="104" width="96" height="60" rx="8"/><rect x="246" y="190" width="70" height="44" rx="8"/></g>
+            <g stroke="#fff" stroke-width="12" fill="none"><path d="M0 84H400M0 180H400M76 0V320M220 0V320M332 0V320"/></g>
+            <path id="jam" d="M76 180H220V84" fill="none" stroke="#e8884a" stroke-width="12" stroke-linejoin="round"/>
+            <path id="routeB" d="M76 180V84" fill="none" stroke-linecap="round"/>
+            <path id="routeA" d="M76 180H220V84H332" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <g font-size="13" font-weight="700" text-anchor="middle" fill="#101d2e">
+              <circle cx="76" cy="180" r="17" fill="#0b1a30" stroke="#fff" stroke-width="3"/>
+              <path d="M76 172v16M68 180h16" stroke="#fff" stroke-width="4"/>
+              <text x="76" y="216">구급차</text>
+              <circle id="pinA" cx="332" cy="84" r="18" stroke="#fff" stroke-width="3"/><text x="332" y="89" fill="#fff">A</text><text x="332" y="50" id="mapA"></text>
+              <circle id="pinB" cx="76" cy="84" r="18" stroke="#fff" stroke-width="3"/><text x="76" y="89" fill="#fff">B</text><text x="76" y="50" id="mapB"></text>
+            </g>
+            <text x="388" y="308" font-size="11" fill="#5b6b80" text-anchor="end">주황색: 막히는 구간</text>
+          </svg>
         </div>
-        <p class="detail" id="detail" aria-live="polite"></p>
-        <p class="note" id="mapnote" style="margin-top:6px">약식 지도입니다. 병원과 경로는 가상입니다.</p>
+      </div>
+
+      <div class="box">
+        <div class="head"><h2>현장 상황 조절</h2><span class="sub">움직이면 바로 다시 계산</span></div>
+        <div class="ctl">
+          <div><label for="sev">환자 중증도 <output id="o-sev"></output></label><input type="range" id="sev" min="1" max="5" step="1"></div>
+          <div><label for="traffic">교통 혼잡도 <output id="o-traffic"></output></label><input type="range" id="traffic" min="0" max="100" step="5"></div>
+          <div><label for="equip">A병원 검사·처치 준비 <output id="o-equip"></output></label><input type="range" id="equip" min="0" max="2" step="1"></div>
+          <div><label for="info">확인한 인계 정보 <output id="o-info"></output></label><input type="range" id="info" min="0" max="5" step="1"></div>
+          <div><span class="lab" id="respLabel">A병원 응답</span>
+            <div class="seg" role="group" aria-labelledby="respLabel">
+              <button type="button" data-resp="ok">수락</button><button type="button" data-resp="wait">대기</button><button type="button" data-resp="no">거절</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <div class="head"><h2 id="basisTitle">점수 근거</h2><span class="sum" id="sum"></span></div>
+        <div id="factors"></div>
+        <p class="cap" id="cap" hidden>안전 규칙 적용: 필수 검사·처치가 불가해 최대 49점입니다.</p>
       </div>
       <div class="box">
-        <div class="head"><h2>AI 판단 점수표</h2><span class="sub">A <b id="totA"></b> · B <b id="totB"></b></span></div>
-        <div class="total"><b id="aiScore"></b><span id="aiLabel"></span></div>
-        <div class="weights" aria-label="판단 요소 중요도"><span style="flex:35">CT 35%</span><span style="flex:25">이동 25%</span><span style="flex:25">의료팀 25%</span><span style="flex:15">응급실 15%</span></div>
-        <div id="factors"></div>
+        <div class="head"><h2>병원 비교</h2><span class="sub">수락 전에는 확정이 아닙니다</span></div>
+        <div class="compare" id="compare"></div>
       </div>
     </div>
 
-    <div class="box">
-      <div class="head"><h2>현장 상황 조절</h2><span class="sub">움직이면 바로 다시 계산해요</span></div>
-      <div class="sliders">
-        <div><label for="hour">시간대 <output id="o-hour"></output></label><input type="range" id="hour" min="0" max="23"></div>
-        <div><label for="weather">날씨 <output id="o-weather"></output></label><input type="range" id="weather" min="0" max="2"></div>
-        <div><label for="load">A병원 응급실 혼잡도 <output id="o-load"></output></label><input type="range" id="load" min="0" max="100"></div>
-        <div><label for="ct">A병원 CT 대기 <output id="o-ct"></output></label><input type="range" id="ct" min="0" max="40"></div>
-      </div>
-      <p class="detail" id="derived"></p>
-      <label class="toggle"><input type="checkbox" id="down">A병원 CT 점검 중 (켜면 추천에서 제외)</label>
-    </div>
-
-    <div class="box">
-      <div class="head"><h2>기존 앱 대비 공공 개선 효과</h2><span class="sub">지금 상황의 점수로 계산</span></div>
-      <div class="two" id="compare"></div>
-      <p class="note" style="margin-top:12px">시연용 가정 계산이며 실제 측정 효과가 아닙니다. 일반 지도 앱은 거리가 가장 가까운 A병원을 안내한다고 가정했습니다. 치료 시작 시간은 이동 시간에 CT 대기와 의료팀 준비 중 긴 시간을 더했고, A병원 CT 점검 때는 B병원으로 다시 옮기는 시간과 B병원 대기 시간을 더했습니다.</p>
-    </div>
-
-    <div class="box">
-      <div class="head"><h2>가상 도시 '이음시' 이송 현황</h2><span class="sub">최근 1년 · 모두 가상 데이터</span></div>
-      <div class="tiles">
-        <div>상위 5개 병원 이송<b id="sumAll"></b></div>
-        <div>그중 뇌졸중 의심<b id="sumStroke"></b></div>
-        <div>평균 치료 시작 시간<b id="avgStart"></b></div>
-      </div>
-      <div class="two">
-        <div>
-          <div class="head"><h2>환자를 가장 많이 이송한 병원 5곳</h2></div>
-          <div class="rank" id="rank"></div>
-        </div>
-        <div>
-          <div class="head"><h2>시간대별 이송 건수</h2><span class="sub">18~21시가 가장 많음</span></div>
-          <div class="hours" id="hours"></div>
-        </div>
-      </div>
-      <p class="note" style="margin-top:12px">이 현황은 배경 설명용이며 점수 계산에는 쓰지 않습니다. 현재 이송 후보는 A·B병원이고 C·D·E병원은 거리가 멀어 비교에서 뺐습니다.</p>
-    </div>
-
-    <p class="note center">점수는 정해진 규칙으로 계산하며, 비중은 방사선학 전공 관점의 가설로 검증 전입니다. 이송 결정은 구급대원·상황실·의료진이 합니다.</p>
+    <p class="foot">가상 데이터를 사용한 학생 시연이며 의학적 판단 도구가 아닙니다. 중요도와 목표 시간은 검증 전 가정값입니다.</p>
   </section>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
-
-/* 가상 도시 데이터. transfers: 최근 1년 이송, stroke: 뇌졸중 의심, start: 평균 치료 시작(분) */
-const hospitals = [
-  {id:'A', type:'지역응급의료센터',   transfers:412, stroke:58, start:31, ct:2, team:'24시간',   pos:[36.3585,127.4010]},
-  {id:'B', type:'권역응급의료센터',   transfers:386, stroke:91, start:24, ct:3, team:'24시간',   pos:[36.3540,127.4190]},
-  {id:'C', type:'지역응급의료센터',   transfers:295, stroke:34, start:38, ct:1, team:'야간 호출', pos:[36.3370,127.3960]},
-  {id:'D', type:'지역응급의료센터',   transfers:241, stroke:27, start:41, ct:1, team:'야간 호출', pos:[36.3320,127.4250]},
-  {id:'E', type:'지역응급의료기관',   transfers:178, stroke:6,  start:52, ct:1, team:'주간만',   pos:[36.3650,127.3720]}
-];
-const hourly = [['0시',96],['3시',71],['6시',118],['9시',221],['12시',236],['15시',248],['18시',301],['21시',221]];
-const here = [36.3500,127.3850];
-const routes = {
-  A: [here,[36.3500,127.4010],[36.3585,127.4010]],
-  B: [here,[36.3500,127.4190],[36.3540,127.4190]]
+const INFO = ['증상·사고 발생 시각','혈압·맥박·산소포화도','의식 상태','복용 중인 약','사고 경위'];
+const TARGET = {1:15, 2:20, 3:30, 4:45, 5:45};          // 중증도별 목표 도착 시간(분), 시연용 가정
+const EQUIP = [['불가',0], ['일부·준비 중',18], ['가능',35]];
+const RESP = {ok:['수락',20], wait:['대기',8], no:['거절',0]};
+const LEVEL = {good:'원활', warn:'주의', bad:'긴급'};
+const SCENES = {
+  normal:  {sev:4, traffic:20, equipA:2, equipB:1, respA:'ok',   respB:'wait', info:4},
+  caution: {sev:2, traffic:70, equipA:2, equipB:1, respA:'wait', respB:'wait', info:3},
+  urgent:  {sev:1, traffic:90, equipA:1, equipB:2, respA:'no',   respB:'wait', info:2}
 };
-let selected = 'A', map = null, lines = {}, pins = {};
+const firstN = n => INFO.map((_, i) => i < n);
+const fromScene = name => ({...SCENES[name], scene:name, view:'A', checks:firstN(SCENES[name].info)});
+let state = fromScene('normal'), voiceOn = false, spoken = '';
 
-function select(id){
-  selected = id;
-  const h = hospitals.find(x=>x.id===id);
-  const A = hospitalA(state), B = hospitalB(state);
-  const now = id==='A' ? (state.down ? '지금: CT 점검 중' : `지금: 이동 ${A.move}분, CT 대기 ${A.ct}분`)
-            : id==='B' ? `지금: 이동 ${B.move}분, CT 대기 ${B.ct}분` : '지금 이송 후보 아님';
-  $('detail').innerHTML = `<strong>${id}병원</strong> · ${h.type} · CT ${h.ct}대 · 뇌졸중팀 ${h.team}<br>${now} · 평균 치료 시작 ${h.start}분`;
-  document.querySelectorAll('#rank button').forEach(e=>e.setAttribute('aria-pressed', e.dataset.h===id));
+/* 병원 한 곳의 점수. B병원은 A병원보다 10분 가깝다고 가정 */
+function evaluate(id){
+  const etaA = Math.round(10 + state.traffic * 0.2);
+  const eta = id === 'A' ? etaA : Math.max(3, etaA - 10);
+  const equip = state['equip' + id], resp = state['resp' + id];
+  const target = TARGET[state.sev];
+  const count = state.checks.filter(Boolean).length;
+  const parts = [
+    {name:'필요한 검사·처치', max:35, got:EQUIP[equip][1], why:`방사선 시선 · ${EQUIP[equip][0]}`},
+    {name:'제시간 도착',     max:30, got:Math.round(30 * Math.max(0, Math.min(1, 1 - (eta - target) / target))), why:`응급구조 시선 · 목표 ${target}분, 예상 ${eta}분`},
+    {name:'병원 수용 응답',  max:20, got:RESP[resp][1], why:`응급구조 시선 · ${RESP[resp][0]}`},
+    {name:'인계 정보',       max:15, got:count * 3, why:`간호 시선 · 5개 중 ${count}개 확인`}
+  ];
+  const raw = parts.reduce((s, p) => s + p.got, 0);
+  const capped = equip === 0 && raw > 49;
+  const score = capped ? 49 : raw;
+  const level = score >= 80 ? 'good' : score >= 50 ? 'warn' : 'bad';
+  return {id, name:id + '병원', eta, equip, resp, parts, raw, capped, score, level};
 }
 
-function drawStats(){
-  const sum = k => hospitals.reduce((s,h)=>s+h[k],0);
-  const all = sum('transfers');
-  $('sumAll').textContent = all.toLocaleString() + '건';
-  $('sumStroke').textContent = sum('stroke') + '건';
-  $('avgStart').textContent = Math.round(hospitals.reduce((s,h)=>s+h.start*h.transfers,0)/all) + '분';
-  const top = Math.max(...hospitals.map(h=>h.transfers));
-  $('rank').innerHTML = hospitals.map(h=>`<button data-h="${h.id}"><span>${h.id}병원</span><span class="track"><span class="fill" style="width:${h.transfers/top*100}%"></span></span><span>${h.transfers}건</span></button>`).join('');
-  const peak = Math.max(...hourly.map(x=>x[1]));
-  $('hours').innerHTML = hourly.map(([t,v])=>`<div class="${v===peak?'peak':''}"><span>${v}</span><i style="height:${v/peak*140}px"></i><span>${t}</span></div>`).join('');
-  document.querySelectorAll('[data-h]').forEach(e=>e.addEventListener('click',()=>select(e.dataset.h)));
-}
-
-/* 실제 지도(OpenStreetMap)는 웹 주소로 열었을 때만 사용. 파일로 직접 열면 지도 서버가 거절할 수 있음 */
-function initMap(){
-  if (!window.L || !/^https?:$/.test(location.protocol)) return;
-  map = L.map('realmap', {scrollWheelZoom:false});
-  const bounds = L.latLngBounds([here, ...hospitals.map(h=>h.pos)]);
-  map.fitBounds(bounds, {padding:[24,24]});
-  let loaded = 0;
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom:18, referrerPolicy:'strict-origin-when-cross-origin',
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
-  }).on('tileload',()=>{
-    loaded++;
-    $('mapbox').classList.add('live');
-    $('mapnote').textContent = '지도 배경만 실제입니다. 병원·위치·경로는 가상이며 선은 도로 안내가 아닌 개략 표시입니다.';
-  }).on('tileerror',()=>{
-    if (loaded) return; /* 일부만 실패하면 실제 지도를 그대로 둠 */
-    $('mapbox').classList.remove('live');
-    $('mapnote').textContent = '실제 지도를 불러오지 못해 약식 지도를 보여드려요.';
-  }).addTo(map);
-  for (const id of ['A','B']) lines[id] = L.polyline(routes[id], {weight:6}).addTo(map);
-  const icon = (text,cls) => L.divIcon({className:'', html:`<div class="pin ${cls}">${text}</div>`, iconSize:[30,30]});
-  L.marker(here, {icon:icon('🚑','me'), title:'현재 위치'}).addTo(map);
-  for (const h of hospitals) pins[h.id] = L.marker(h.pos, {icon:icon(h.id,''), title:h.id+'병원'}).on('click',()=>select(h.id)).addTo(map);
-  /* 탭이 숨겨졌다 보이거나 창 크기가 바뀌면 지도 크기를 다시 맞춤 */
-  new ResizeObserver(()=>{
-    if (!$('mapbox').offsetWidth) return;
-    map.invalidateSize();
-    map.fitBounds(bounds, {padding:[24,24]});
-  }).observe($('mapbox'));
-}
-
-const levelColor = () => ({good:'#0b7a53', warn:'#d99200', bad:'#c22f37'})[document.body.dataset.level];
-
-function paintMap(pickA){
-  if (!map) return;
-  for (const id of ['A','B']){
-    const on = (id==='A') === pickA;
-    lines[id].setStyle({color: on?levelColor():'#7f8da3', dashArray: on?null:'2 12'});
-    if (on) lines[id].bringToFront();
-  }
-  for (const h of hospitals){
-    const el = pins[h.id].getElement().firstChild;
-    el.className = 'pin' + (h.id===(pickA?'A':'B') ? ' pick' : '') + (h.id==='A' && state.down ? ' off' : '');
-  }
-}
-const presets = {
-  normal:  {hour:14, weather:0, load:30, ct:4,  down:false},
-  caution: {hour:18, weather:1, load:70, ct:16, down:false},
-  urgent:  {hour:14, weather:0, load:90, ct:4,  down:true}
-};
-const weathers = [{name:'맑음', slow:1}, {name:'비', slow:1.25}, {name:'눈', slow:1.6}];
-/* 출퇴근 시간에는 길이 막히고, 저녁과 밤에는 A병원 의료팀 준비가 늦어진다고 가정 */
-const traffic = h => [7,8,18,19].includes(h) ? 1.6 : (h>=22 || h<7) ? 0.8 : 1;
-const teamWait = h => (h>=22 || h<7) ? 16 : h>=18 ? 12 : 4;
-const slow = s => traffic(s.hour) * weathers[s.weather].slow;
-const hospitalA = s => ({ct:s.ct, move:Math.round(8*slow(s)),  team:teamWait(s.hour), load:s.load, down:s.down});
-const hospitalB = s => ({ct:0,    move:Math.round(12*slow(s)), team:4,                load:60,     down:false});
-const factors = [
-  {key:'ct',   name:'CT 즉시 촬영', w:35},
-  {key:'move', name:'이동 시간',    w:25},
-  {key:'team', name:'판독·시술팀',  w:25},
-  {key:'load', name:'응급실 여유',  w:15}
-];
-const part = (h,k) => k==='load' ? 100-h.load : (k==='ct' && h.down) ? 0 : Math.max(0, 100-h[k]*2.5);
-const total = h => Math.round(factors.reduce((s,f)=>s+part(h,f.key)*f.w,0)/10)/10;
-const tone = v => v>=75 ? '' : v>=50 ? 'warn' : 'bad';
-const colors = {'':'var(--good)', warn:'#e0a100', bad:'var(--bad)'};
-const startTime = h => h.move + Math.max(h.ct, h.team);
-
-const keys = ['hour','weather','load','ct'];
-let state = {...presets.normal}, scene = 'normal', speech = '', timer = null;
-
-function metric(title, usual, ours, unit, lowerIsBetter){
-  const diff = Math.round((ours-usual)*10)/10;
-  const good = lowerIsBetter ? diff<0 : diff>0;
-  let text = '차이 없음';
-  if (diff) text = lowerIsBetter
-    ? `${Math.round(Math.abs(diff)/usual*100)}% ${diff<0?'단축':'증가'}`
-    : `${diff>0?'+':''}${diff}점`;
-  const max = lowerIsBetter ? Math.max(usual,ours,1) : 100;
-  const row = (label,v,cls) => `<div class="vs"><span>${label}</span><div class="track"><div class="fill ${cls}" style="width:${v/max*100}%"></div></div><span>${v}${unit}</span></div>`;
-  return `<div class="metric"><h3>${title}</h3><p class="delta ${diff ? (good?'':'worse') : 'same'}">${text}</p>${row('일반 앱',usual,'')}${row('이음',ours,'ours')}</div>`;
+function plan(cur, alt){
+  const missing = INFO.filter((_, i) => !state.checks[i]);
+  const handover = missing.length
+    ? ['빠진 인계 정보 확인', missing.slice(0, 2).join(', ') + (missing.length > 2 ? ` 외 ${missing.length - 2}개` : '')]
+    : ['인계 정보 전달', '5개 항목 모두 확인됨'];
+  const usable = alt.equip > 0 && alt.resp !== 'no';
+  if (cur.level === 'good') return {verdict:'바로 이송하세요', acts:[
+    [`${cur.name}으로 이송`, `도착 예정 ${cur.eta}분`], handover, ['도착 예정 시간 전달', `${cur.name} 응급실에 알리기`]]};
+  if (cur.level === 'warn') return {
+    verdict: cur.resp === 'ok' ? '이송하면서 다음 병원도 준비하세요' : '수락을 확인하고 다음 병원도 준비하세요',
+    acts:[cur.resp === 'ok' ? [`${cur.name}으로 이송`, `도착 예정 ${cur.eta}분`] : [`${cur.name} 수락 확인`, `현재 응답: ${RESP[cur.resp][0]}`],
+      handover, [`${alt.name} 예비 준비`, `${alt.score}점 · 도착 ${alt.eta}분`]]};
+  if (usable && alt.score > cur.score) return {verdict:'다른 병원을 즉시 확인하세요', acts:[
+    [alt.resp === 'ok' ? `${alt.name}으로 목적지 변경` : `${alt.name}에 수용 요청`, `${alt.score}점 · 도착 ${alt.eta}분`],
+    ['상황실에 지원 요청', '구급상황관리센터와 함께 확인'], handover]};
+  return {verdict:'상황실 지원이 필요합니다', acts:[
+    ['상황실에 지원 요청', '두 병원 모두 조건이 어려움'], ['환자 상태 다시 확인', '호흡, 의식, 출혈 살피기'], handover]};
 }
 
 function render(){
-  const A = hospitalA(state), B = hospitalB(state);
-  const a = total(A), b = total(B);
-  const pickA = !state.down && a >= b;
-  const name = pickA ? 'A병원' : 'B병원';
-  const h = pickA ? A : B, score = pickA ? a : b;
-  /* 안심: 가까운 A병원 그대로 75점 이상 / 주의: 병원 변경 또는 75점 미만 / 위험: CT 점검 또는 50점 미만 */
-  const level = (state.down || score<50) ? 'bad' : (!pickA || score<75) ? 'warn' : 'good';
-  const label = {good:'안심', warn:'주의', bad:'위험'}[level];
-  document.body.dataset.level = level;
-  const color = levelColor();
+  const A = evaluate('A'), B = evaluate('B');
+  const cur = state.view === 'A' ? A : B, alt = state.view === 'A' ? B : A;
+  const {verdict, acts} = plan(cur, alt);
+  document.body.dataset.level = cur.level;
 
-  $('score').textContent = score;
-  $('ring').style.setProperty('--p', score);
-  $('ring').style.setProperty('--c', color);
-  $('chip').textContent = label;
-  $('chip').className = 'chip ' + (level==='good' ? '' : level);
-  $('hosp').textContent = name + ' 추천';
-  $('eta').textContent = `이동 ${h.move}분 · CT 대기 ${h.ct}분`;
-  $('aiScore').textContent = score;
-  $('aiLabel').textContent = `/ 100점 · ${name} · ${label}`;
+  $('pill').textContent = LEVEL[cur.level];
+  $('ktas').textContent = state.sev;
+  $('score').textContent = cur.score;
+  $('ring').style.setProperty('--p', cur.score);
+  $('hosp').textContent = cur.name;
+  $('eta').textContent = `도착 예정 ${cur.eta}분 · 응답 ${RESP[cur.resp][0]}`;
+  $('verdict').textContent = verdict;
+  $('actions').innerHTML = acts.map((a, i) => `<li><i>${i + 1}</i><div><strong>${a[0]}</strong><small>${a[1]}</small></div></li>`).join('');
+  const count = state.checks.filter(Boolean).length;
+  $('infoCount').textContent = `${count} / 5 확인`;
+  INFO.forEach((_, i) => $('chk' + i).checked = state.checks[i]);
+  $('other').textContent = `${alt.name} 보기`;
+  $('request').textContent = cur.resp === 'ok' ? `${cur.name} 수락 완료` : `${cur.name}에 수용 요청`;
 
-  const slippery = state.weather ? `, ${weathers[state.weather].name}길 주의` : '';
-  const reason = state.down ? 'A병원 CT 점검 중' : `A ${a}점, B ${b}점`;
-  const acts = {
-    good: [
-      [`${name}으로 이동`, `예상 ${h.move}분${slippery}`],
-      ['상황실에 선택 이유 공유', reason],
-      ['증상 시작 시각 확인', '마지막으로 정상이었던 때 묻기']
-    ],
-    warn: [
-      [pickA ? `${name}으로 서둘러 이동` : `${name}으로 목적지 변경`, `예상 ${h.move}분${slippery}`],
-      ['병원에 CT 준비 요청', reason],
-      ['환자 상태 다시 확인', '말, 얼굴, 팔 힘의 변화를 살피기']
-    ],
-    bad: [
-      [`${name}으로 즉시 이동`, `예상 ${h.move}분${slippery}`],
-      ['상황실·의료지도에 긴급 공유', reason],
-      ['뇌졸중팀 대기 요청', '도착 예정 시각을 함께 알리기']
-    ]
-  }[level];
-  $('actions').innerHTML = acts.map((x,i)=>`<li><i>${i+1}</i><div><strong>${x[0]}</strong><small>${x[1]}</small></div></li>`).join('');
+  const weak = cur.parts.filter(p => p.got < p.max).sort((x, y) => (y.max - y.got) - (x.max - x.got)).slice(0, 2);
+  $('line').textContent = `${cur.name} ${cur.score}점, ${verdict}.`;
+  $('why').textContent = weak.length
+    ? '점수가 깎인 이유: ' + weak.map(p => `${p.name} −${p.max - p.got}점`).join(', ') + (alt.score > cur.score ? ` · ${alt.name}은 ${alt.score}점` : '')
+    : '네 가지 판단 요소가 모두 충족됐습니다.';
 
-  let line, why;
-  if (state.down){
-    line = 'A병원은 CT 점검 중이라 B병원을 추천해요.';
-    why = '영상검사를 시작할 수 없는 병원은 점수와 관계없이 제외해요.';
-  } else if (pickA){
-    line = `A병원을 추천해요. (${a}점)`;
-    why = `B병원 ${b}점보다 낮지 않아요.`;
-  } else {
-    line = `A병원은 ${a}점이라 B병원(${b}점)을 추천해요.`;
-    why = 'A병원의 현재 조건이 B병원보다 불리해요.';
+  $('sev').value = state.sev; $('traffic').value = state.traffic;
+  $('equip').value = state['equip' + cur.id]; $('info').value = count;
+  $('o-sev').textContent = `${state.sev}단계 (목표 ${TARGET[state.sev]}분)`;
+  $('o-traffic').textContent = `${state.traffic}%`;
+  $('o-equip').textContent = EQUIP[cur.equip][0];
+  $('o-info').textContent = `${count}개`;
+  document.querySelector('label[for=equip]').firstChild.textContent = `${cur.name} 검사·처치 준비 `;
+  $('respLabel').textContent = `${cur.name} 응답`;
+  document.querySelectorAll('[data-resp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.resp === cur.resp));
+  document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === state.scene));
+
+  $('basisTitle').textContent = `${cur.name} 점수 근거`;
+  $('sum').textContent = `${cur.parts.map(p => p.got).join(' + ')} = ${cur.raw}점` + (cur.capped ? ' → 49점' : '');
+  $('factors').innerHTML = cur.parts.map(p =>
+    `<div class="factor"><div class="t"><span>${p.name}</span><b>${p.got} / ${p.max}</b></div><div class="track"><div class="fill" style="width:${p.got / p.max * 100}%"></div></div><span class="sub">${p.why}</span></div>`).join('');
+  $('cap').hidden = !cur.capped;
+
+  $('compare').innerHTML = [A, B].map(h =>
+    `<div class="h ${h.id === cur.id ? 'on' : ''}"><div class="t"><div><b>${h.name}</b>${h.id === cur.id ? '<span class="tag">보는 중</span>' : ''}</div><span class="num ${h.level}">${h.score}<small style="font-size:14px">점</small></span></div>
+     <dl><div><dt>도착</dt><dd>${h.eta}분</dd></div><div><dt>검사·처치</dt><dd>${EQUIP[h.equip][0]}</dd></div><div><dt>응답</dt><dd>${RESP[h.resp][0]}</dd></div></dl></div>`).join('');
+
+  /* 지도 */
+  const color = getComputedStyle(document.body).getPropertyValue('--level').trim();
+  for (const h of [A, B]){
+    const on = h.id === cur.id, route = $('route' + h.id);
+    route.setAttribute('stroke', on ? color : '#7d8ca2');
+    route.setAttribute('stroke-width', on ? 7 : 4);
+    route.setAttribute('stroke-dasharray', on ? '' : '2 11');
+    $('pin' + h.id).setAttribute('fill', on ? color : '#7d8ca2');
+    $('map' + h.id).textContent = `${h.name} ${h.eta}분`;
   }
-  $('line').textContent = line;
-  $('why').textContent = why;
-  $('verdict').className = 'box verdict ' + (level==='good' ? '' : level);
-  speech = `${label} 상황입니다. ${name}을 추천합니다. 이동 ${h.move}분, CT 대기 ${h.ct}분입니다.${state.down?' 에이병원은 CT 점검 중입니다.':''}`;
+  $('jam').style.opacity = Math.max(0, (state.traffic - 30) / 70);
 
-  $('totA').textContent = a + '점' + (state.down ? ' (제외)' : '');
-  $('totB').textContent = b + '점';
-  $('factors').innerHTML = factors.map(f=>{
-    const bar = (tag,x,on) => {
-      const p = part(x,f.key), pts = Math.round(p*f.w/10)/10;
-      return `<div class="bar ${on?'pick':''}"><span>${tag}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><span>${pts}점</span></div>`;
-    };
-    return `<div class="factor"><div><span>${f.name}</span><em>${f.w}%</em></div>${bar('A',A,pickA)}${bar('B',B,!pickA)}</div>`;
-  }).join('');
-
-  const usualTime = state.down ? A.move + B.move + Math.max(B.ct, B.team) : startTime(A);
-  $('compare').innerHTML =
-    metric('치료 시작까지 예상 시간', usualTime, startTime(h), '분', true) +
-    metric('안내받은 병원의 준비 점수', a, score, '점', false);
-
-  $('routeA').setAttribute('stroke', pickA ? color : '#a9b6c8');
-  $('routeB').setAttribute('stroke', pickA ? '#a9b6c8' : color);
-  $('routeA').setAttribute('stroke-dasharray', pickA ? '' : '2 12');
-  $('routeB').setAttribute('stroke-dasharray', pickA ? '2 12' : '');
-  $('pinA').setAttribute('fill', state.down ? '#c22f37' : pickA ? color : '#6d7d95');
-  $('pinB').setAttribute('fill', pickA ? '#6d7d95' : color);
-  $('mapA').textContent = state.down ? 'CT 점검 중' : `A병원 ${A.move}분`;
-  $('mapB').textContent = `B병원 ${B.move}분`;
-  paintMap(pickA);
-  select(pickA ? 'A' : 'B');
-
-  for (const k of keys) $(k).value = state[k];
-  $('o-hour').textContent = state.hour + '시';
-  $('o-weather').textContent = weathers[state.weather].name;
-  $('o-load').textContent = state.load + '%';
-  $('o-ct').textContent = state.down ? '점검 중' : state.ct + '분';
-  $('derived').textContent = `계산에 반영: 이동 A ${A.move}분 · B ${B.move}분, A병원 의료팀 준비 ${A.team}분`;
-  $('ct').disabled = state.down;
-  $('down').checked = state.down;
-  press();
-  $('say').textContent = '';
-  $('notify').textContent = '🏥 병원에 도착 예정 알리기';
-}
-function press(){
-  document.querySelectorAll('[data-s]').forEach(e=>e.setAttribute('aria-pressed', e.dataset.s===scene));
+  if (voiceOn){
+    const text = `${LEVEL[cur.level]}. ${cur.name} ${cur.score}점. ${acts[0][0]}.`;
+    if (text !== spoken) speak(text);
+  }
 }
 
-/* 음성 안내: 읽는 동안 버튼이 '멈추기'로 바뀜. voiceRun은 지난 음성의 신호를 무시하기 위한 번호 */
-let voiceRun = 0, playing = false, queue = [], started = -1;
-
-function setPlaying(on){
-  playing = on;
-  $('speak').textContent = on ? '⏹ 멈추기' : '🔊 음성으로 안내 듣기';
-  $('speak').classList.toggle('playing', on);
-}
-
-function hush(){
-  voiceRun++;
-  setPlaying(false);
-  try{ speechSynthesis.cancel(); }catch(e){}
-}
-
-/* 지금 화면에 보이는 상태, 점수, 행동 3가지를 읽을 문장으로 만듦 */
-function guideLines(){
-  const order = ['첫째','둘째','셋째'];
-  return [
-    `${$('chip').textContent} 상황입니다.`,
-    `종합 점수는 ${$('score').textContent}점이고, ${$('hosp').textContent}입니다.`,
-    ...[...document.querySelectorAll('#actions li')].map((li,i)=>`${order[i]}, ${li.querySelector('strong').textContent}. ${li.querySelector('small').textContent}.`)
-  ].map(s=>s.replace(/A(?=병원| \d)/g,'에이').replace(/B(?=병원| \d)/g,'비'));
-}
-
-/* 1초 분석 화면 뒤에 모든 카드를 한꺼번에 바꾸고 차례로 나타나게 함 */
-function switchScene(next){
-  clearTimeout(timer);
-  hush();
-  scene = next; press();
-  $('loadingText').textContent = 'AI가 도시 데이터를 다시 분석 중입니다...';
-  $('loading').classList.add('on');
-  timer = setTimeout(()=>{
-    state = {...presets[next]};
-    render();
-    $('loading').classList.remove('on');
-    document.querySelectorAll('.box').forEach((el,i)=>{
-      el.classList.remove('pop');
-      void el.offsetWidth;
-      el.style.animationDelay = i*70 + 'ms';
-      el.classList.add('pop');
-    });
-  }, 1000);
-}
-
-/* 문장을 하나씩 천천히 읽음. isGuide이면 버튼을 '멈추기'로 바꿈 */
-function talk(lines, isGuide){
-  hush();
-  const run = voiceRun, text = lines.join(' ');
-  $('say').textContent = text;
-  const fail = why => { if (run===voiceRun){ hush(); $('say').textContent = text + why; } };
+function speak(text){
+  spoken = text;
+  $('say').textContent = '음성 안내: ' + text;
   try{
-    const voice = speechSynthesis.getVoices().find(v=>v.lang.startsWith('ko'));
-    queue = lines.map((line,i)=>{
-      const u = new SpeechSynthesisUtterance(line);
-      u.lang = 'ko-KR';
-      u.rate = 0.9;
-      if (voice) u.voice = voice;
-      u.onerror = () => fail(' (음성을 재생할 수 없어 글로 보여드려요)');
-      if (i===0) u.onstart = () => { started = run; };
-      if (i===lines.length-1) u.onend = () => { if (run===voiceRun) setPlaying(false); };
-      return u;
-    });
-    if (isGuide) setPlaying(true);
-    queue.forEach(u=>speechSynthesis.speak(u));
-    /* 오류 신호 없이 소리가 시작되지 않는 브라우저를 위한 안내 */
-    setTimeout(()=>{ if (started!==run) fail(' (음성이 시작되지 않았어요. 위 글을 읽어 주시거나 Safari·Chrome에서 다시 열어 주세요)'); }, 4000);
-  }catch(e){ fail(' (이 브라우저는 음성을 지원하지 않아요)'); }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/A병원/g, '에이병원').replace(/B병원/g, '비병원'));
+    u.lang = 'ko-KR';
+    u.onerror = e => { if (!['interrupted','canceled'].includes(e.error)) $('say').textContent = text + ' (소리를 낼 수 없어 글로 보여드려요)'; };
+    speechSynthesis.speak(u);
+  }catch(e){ $('say').textContent = text + ' (이 브라우저는 음성을 지원하지 않아요)'; }
 }
 
-document.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>switchScene(e.dataset.s));
-for (const k of keys) $(k).oninput = e => {hush(); state[k]=+e.target.value; scene=''; render();};
-$('down').onchange = e => {hush(); state.down=e.target.checked; scene=''; render();};
-$('speak').onclick = () => { if (playing){ hush(); $('say').textContent = ''; } else talk(guideLines(), true); };
-$('family').onclick = () => talk(['보호자님, 지금 치료를 빨리 시작할 수 있는 병원으로 가고 있습니다.', '마지막으로 평소와 같았던 시각을 알려 주세요.']);
-$('notify').onclick = () => { $('notify').textContent = '✓ 전달한 것으로 표시 (시연, 실제 전송 없음)'; };
-document.querySelectorAll('.tabs button').forEach(e=>e.onclick=()=>{
-  document.body.dataset.tab = e.dataset.tab;
-  document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-selected', t===e));
-  scrollTo(0,0);
+/* 값을 직접 바꾸면 대표 상황 선택은 해제 */
+function change(patch){ Object.assign(state, patch, {scene:''}); render(); }
+
+$('checks').innerHTML = INFO.map((t, i) => `<label><input type="checkbox" id="chk${i}"><span>${t}</span><em>확인 필요</em></label>`).join('');
+INFO.forEach((_, i) => $('chk' + i).onchange = e => { const c = [...state.checks]; c[i] = e.target.checked; change({checks:c}); });
+$('sev').oninput = e => change({sev:+e.target.value});
+$('traffic').oninput = e => change({traffic:+e.target.value});
+$('equip').oninput = e => change({['equip' + state.view]:+e.target.value});
+$('info').oninput = e => change({checks:firstN(+e.target.value)});
+document.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => change({['resp' + state.view]:b.dataset.resp}));
+document.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => { state = fromScene(b.dataset.scene); render(); });
+$('other').onclick = () => { state.view = state.view === 'A' ? 'B' : 'A'; render(); };
+$('request').onclick = () => {
+  const key = 'resp' + state.view;
+  if (state[key] === 'ok') return;
+  change({[key]:'wait'});
+  $('say').textContent = `${state.view}병원에 수용 요청을 보낸 것으로 표시했어요. (시연용, 실제 전송 없음)`;
+};
+$('voice').onclick = () => {
+  voiceOn = !voiceOn; spoken = '';
+  $('voice').setAttribute('aria-pressed', voiceOn);
+  $('voice').textContent = voiceOn ? '음성 안내 끄기' : '음성 안내 켜기';
+  if (!voiceOn){ try{ speechSynthesis.cancel(); }catch(e){} $('say').textContent = ''; }
+  render();
+};
+document.querySelectorAll('[data-tab][role=tab]').forEach(t => t.onclick = () => {
+  document.body.dataset.tab = t.dataset.tab;
+  document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));
+  scrollTo(0, 0);
 });
 
-new ResizeObserver(()=>document.documentElement.style.setProperty('--top', $('top').offsetHeight+'px')).observe($('top'));
-
-drawStats();
-
-/* 지도 도구는 화면을 먼저 그린 뒤에 불러옴. 늦거나 막혀도 점수와 약식 지도는 바로 보임 */
-const mapScript = document.createElement('script');
-mapScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
-mapScript.onload = () => { try{ initMap(); render(); }catch(e){ map = null; $('mapbox').classList.remove('live'); } };
-document.body.appendChild(mapScript);
-
-const start = d => { if (d && d.state && d.state.hour !== undefined){ state=d.state; scene=d.scene; } render(); };
-window.claude?.hot?.snapshot(()=>({state,scene}));
+const start = d => { if (d && d.state && d.state.checks) state = d.state; render(); };
+window.claude?.hot?.snapshot(() => ({state}));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
 </body>
