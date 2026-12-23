@@ -663,6 +663,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(
 /* 다이얼을 누르는 동안 연한 초록 */
 .e-view .e-keys button:is(:active,.hit){background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 50%,rgba(255,255,255,.3)),#b9dccf;border-color:var(--c-green);color:var(--c-star)}
 .e-view .e-keys button:is(:active,.hit) small{color:var(--c-star)}
+/* 지도 확대·축소 버튼 (모든 지도 공통) */
+.e-zoom{position:absolute;z-index:1100;top:12px;left:12px;display:none;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 4px 12px rgba(30,57,50,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.e-map.live .e-zoom{display:flex}
+.e-view .e-zoom button{width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.1)),rgba(255,255,255,.72);color:var(--t1);font:700 22px/1 var(--font);cursor:pointer;touch-action:manipulation}
+.e-view .e-zoom button+button{border-top:1px solid var(--line2)}
+.e-view .e-zoom button:active{background:var(--c-mint);color:var(--c-star)}
+.e-map .leaflet-control-zoom{display:none}
+.e-map{user-select:none;-webkit-user-select:none}
+/* 환자 정보 보내기 · 전화 걸기: 위쪽 화면 선택 버튼과 같은 초록. 병원을 고르기 전에도 같은 색 */
+.e-view #sendInfo,.e-view #dial,.e-view #sendInfo:disabled,.e-view #dial:disabled{background:var(--glass-green);border:1px solid rgba(0,98,65,.55);box-shadow:var(--rim-green);color:#fff}
+/* AI에게 물어보세요: 선택된 '내 위치' 버튼과 같은 색 */
+.e-view .e-ask{background:var(--glass-pick);border-color:var(--c-green);color:var(--c-star)}
+/* 승인한 뒤의 '승인됨': 연한 초록 */
+.e-view .e-decide .yes[aria-pressed=true]{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 50%,rgba(255,255,255,.3)),#c3e2d6;border:1px solid var(--c-green);box-shadow:var(--rim-gray);color:var(--c-star)}
 /* 전화 끊기 · 승강기 창 닫기: 빨간 유리 */
 .e-view .e-callbar .e-end,.e-lift #liftClose{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 46%,rgba(255,255,255,.1)),rgba(214,40,50,.88);border-color:rgba(190,30,40,.5);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 6px 16px rgba(190,30,40,.22);color:#fff}
 /* 고른 것: 연한 초록 유리 + 초록 글씨 */
@@ -676,7 +690,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(
 .e-view .e-count{background:var(--glass-green);border-color:rgba(0,98,65,.55);box-shadow:var(--rim-green)}
 .e-view .e-count :is(span,b){color:#fff}
 /* 표시 */
-.e-level{background:var(--c-star);color:#fff}
+.e-level{background:#e5383b;color:#fff}   /* 긴급: 지도의 붉은 점과 같은 빨강. 긴급이 아니면 아래 .calm(회색) */
 .e-level.calm,.e-apilist em,.e-lift em.mid,.e-lift em.bad,.e-list button em,.e-list button em.no,.e-list button[aria-pressed=true] em{background:#e6eae8;color:var(--t1);box-shadow:none}
 .e-lift em.ok,.e-list button em.ok,.e-list button[aria-pressed=true] em.ok{background:var(--c-star);color:#fff}
 /* 승강기 '등받이를 세우면 들어갈 수 있음' */
@@ -706,7 +720,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(
       <div class="mark" aria-hidden="true">
         <svg width="28" height="28" viewBox="32.5 19.3 43 43"><path fill="#00754a" d="M46 24.4a3.4 3.4 0 0 1 6.8 0v12a3 3 0 0 1-3 3H37.5a3.5 3.5 0 0 1 0-7H45a1 1 0 0 0 1-1z"/><path fill="#1e3932" d="M62 24.4a3.4 3.4 0 0 0-6.8 0C55.2 33.2 61.8 39.4 70.5 39.4a3.5 3.5 0 0 0 0-7H63a1 1 0 0 1-1-1z"/><path fill="#00754a" transform="rotate(180 54 40.8)" d="M46 24.4a3.4 3.4 0 0 1 6.8 0v12a3 3 0 0 1-3 3H37.5a3.5 3.5 0 0 1 0-7H45a1 1 0 0 0 1-1z"/><path fill="#1e3932" transform="rotate(180 54 40.8)" d="M62 24.4a3.4 3.4 0 0 0-6.8 0C55.2 33.2 61.8 39.4 70.5 39.4a3.5 3.5 0 0 0 0-7H63a1 1 0 0 1-1-1z"/></svg>
       </div>
-      <div><b>이음 E-UM</b><span>지금 이 환자를 치료할 수 있는 병원을 이어줍니다</span></div>
+      <div><b>이음 E-UM</b><span>타는 순간부터 병원까지 잇는 최단 이송</span></div>
     </div>
     <div class="views" role="group" aria-label="화면 선택">
       <button type="button" data-go="ready" aria-pressed="true">구급대 화면<span>(출동전)</span></button>
@@ -730,7 +744,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(
   <section class="e-card e-rmap">
     <div class="e-head"><h2>현장까지 가는 길</h2><span class="e-sub">예상 거리·시간은 가상</span></div>
     <div class="e-map" id="readyMap"></div>
-    <p class="e-note"><i class="e-amb" role="img" aria-label="구급차"></i>는 우리 구급차, <i class="e-reddot" role="img" aria-label="붉은 점"></i>은 환자가 있는 현장입니다. 붉은 점에 마우스를 올리거나 누르면 승강기 정보가 나옵니다.</p>
+    <p class="e-note"><i class="e-amb" role="img" aria-label="구급차"></i>는 우리 구급차, <i class="e-reddot" role="img" aria-label="붉은 점"></i>은 환자가 있는 현장이고, 선은 현장까지 가는 도로입니다(© OpenStreetMap, 교통상황 미반영). 붉은 점에 마우스를 올리거나 누르면 승강기 정보가 나옵니다.</p>
   </section>
   <section class="e-card e-order sev-high">
     <div class="e-head"><h2>출동 지령</h2><span class="e-level">긴급 출동</span></div>
@@ -1214,6 +1228,17 @@ function kakaoKit(){
           m.setBounds(bounds, ...(Array.isArray(pad) ? pad : [pad, pad, pad, pad]));
         },
         resize(){ m.relayout(); },
+        /* 끌기를 직접 처리하기 위해 지도 서비스의 끌기는 끔 (controls 참고) */
+        own(){ m.setDraggable(false); },
+        wheel:{need:250, step:1},   // 카카오맵은 정해진 단계로만 확대돼서, 휠을 세 칸쯤 돌려야 한 단계씩 부드럽게 바뀌게 함
+        zoom(step, at, smooth){
+          const level = Math.min(14, Math.max(1, m.getLevel() - step));
+          m.setLevel(level, {...(at && {anchor:m.getProjection().coordsFromContainerPoint(new kakao.maps.Point(at[0], at[1]))}), ...(smooth && {animate:{duration:300}})});
+        },
+        pan(dx, dy){
+          const pr = m.getProjection(), c = pr.containerPointFromCoords(m.getCenter());
+          m.setCenter(pr.coordsFromContainerPoint(new kakao.maps.Point(c.x - dx, c.y - dy)));
+        },
         route(path, {color, weight, opacity, dash}){
           const line = new kakao.maps.Polyline({map:m, path:path.map(ll), strokeColor:color, strokeWeight:weight, strokeOpacity:opacity, strokeStyle:dash ? 'shortdash' : 'solid'});
           return {remove:() => line.setMap(null)};
@@ -1261,6 +1286,10 @@ function leafletKit(){
         /* animate:false — 창 크기가 바뀔 때 경로 선과 병원 표시가 어긋나 보이지 않게 함 */
         fit(points, pad, fine){ m.options.zoomSnap = fine ? .25 : 1; const [t, r, b, l] = Array.isArray(pad) ? pad : [pad, pad, pad, pad]; m.fitBounds(L.latLngBounds(points), {paddingTopLeft:[l, t], paddingBottomRight:[r, b], animate:false}); },
         resize(){ m.invalidateSize(); },
+        own(){ m.dragging.disable(); },
+        wheel:{need:60, step:.25},   // 휠 한 칸에 1/4단계
+        zoom(step, at){ if (step % 1) m.options.zoomSnap = .25; m.setZoomAround(at ? L.point(at) : m.getSize().divideBy(2), Math.min(18, Math.max(3, m.getZoom() + step)), {animate:false}); },
+        pan(dx, dy){ m.panBy([-dx, -dy], {animate:false}); },
         route(path, {color, weight, opacity, dash}){
           const line = L.polyline(path, {color, weight, opacity, dashArray:dash ? '8 9' : null, interactive:false}).addTo(m);
           return {remove:() => line.remove()};
@@ -1551,10 +1580,12 @@ const SORTS = {
   beds:{label:'병상수', cmp:(a, b) => (b.beds ?? -999) - (a.beds ?? -999) || a.move - b.move},
 };
 const RANGES = [[9999,'전체'], [45,'45분 이내'], [15,'15분 이내']];
-const SYMPTOMS = ['고혈압','호흡불규칙','산소포화도 저하','언어장애','편마비'];
+const SYMPTOMS = ['고혈압','호흡불규칙','산소포화도 저하','언어장애','편마비','안면마비','심한 두통','어지럼증','의식소실','경련',
+  '가슴통증','두근거림','식은땀','호흡곤란','쌕쌕거림','기침·가래','발열','복통','구토','설사','토혈·혈변','허리·옆구리 통증','두드러기','얼굴·목 부종','외상·출혈','골절 의심'];
+const FIRST = SYMPTOMS.slice(0, 5);   // 처음에 켜 둘 증상 (시연 환자)
 const match = h => h.depts.filter(d => NEED.includes(d)).length;
 
-let sort = 'move', range = 9999, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null, pick = 0;
+let sort = 'move', range = 9999, symptoms = new Set(FIRST), calling = false, callTimer = null, chosen = null, pick = 0;
 let ranked = [];
 /* 구급차 위치와 병원까지의 이동시간. 처음에는 거리로 계산해 두고, 도로 시간을 받으면 바꿈 */
 const PLACES = [['mine','내 위치'], ['pick','임의 지정']];
@@ -1584,6 +1615,65 @@ function schematic(points){
       <text x="${x(p.pos)}" y="${y(p.pos) + (p.above ? -25 : 34)}" text-anchor="middle" font-size="13" fill="${DEEP}">${p.label}</text>`).join('')}
   </svg>`;
 }
+/* 지도 조작: +·− 버튼과 마우스 휠로 확대·축소, 마우스로 끌면 지도가 움직임 */
+const viewKey = id => id === 'medicMap' ? here.join() + '|' + range + '|' + (guided()?.hpid || '') : '';
+function controls(id, box, m){
+  const moved = () => { m.held = viewKey(id); if (id === 'readyMap') placeBubble(); else { hideTip(); placeTag(); } };
+  const zoom = (step, at, smooth) => { m.map.zoom(step, at, smooth); moved(); if (smooth) setTimeout(moved, 350); };
+  const bar = document.createElement('div');
+  bar.className = 'e-zoom';
+  bar.innerHTML = '<button type="button" aria-label="지도 확대" title="확대">+</button><button type="button" aria-label="지도 축소" title="축소">−</button>';
+  /* 버튼은 우리 구급차(출동전 지도는 구급차와 현장의 가운데)를 중심으로. 화면 밖에 있으면 지도 한가운데를 중심으로 */
+  const focus = () => {
+    const amb = m.markers?.[m.points.findIndex(p => p.label === '우리 구급차')]?.pin();
+    const pins = [amb, id === 'readyMap' && box.querySelector('.e-real .e-pin.tap')].filter(p => p?.isConnected).map(p => p.getBoundingClientRect()), r = box.getBoundingClientRect();
+    if (!pins.length) return null;
+    const mid = (a, b) => pins.reduce((s, p) => s + p[a] + p[b] / 2, 0) / pins.length;
+    const x = mid('x', 'width') - r.x, y = mid('y', 'height') - r.y;
+    return x > 0 && y > 0 && x < r.width && y < r.height ? [x, y] : null;
+  };
+  bar.firstChild.onclick = () => zoom(1, focus());
+  bar.lastChild.onclick = () => zoom(-1, focus());
+  box.append(bar);
+  m.map.own();
+  let from = null;
+  box.addEventListener('pointerdown', e => {
+    m.dragged = false;
+    if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('.e-zoom, .e-bubble, a')) return;
+    from = {x:e.clientX, y:e.clientY, on:false};
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!from) return;
+    if (!(e.buttons & 1)){ from = null; return; }
+    const dx = e.clientX - from.x, dy = e.clientY - from.y;
+    if (!from.on){
+      if (Math.hypot(dx, dy) < 6) return;
+      from.on = m.dragged = true;
+      hideTip();
+    }
+    m.map.pan(dx, dy); from.x = e.clientX; from.y = e.clientY;
+  });
+  const end = () => { if (from?.on) moved(); from = null; };
+  /* 휠: 위로 돌리면 확대, 아래로 돌리면 축소. 마우스가 있는 곳을 중심으로. 터치패드처럼 조금씩 오는 값은 모아서 한 단계로 */
+  let turned = 0, turnedAt = 0;
+  box.addEventListener('wheel', e => {
+    if (!box.classList.contains('live')) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.timeStamp - turnedAt > 1200 || turned * e.deltaY < 0) turned = 0;
+    turnedAt = e.timeStamp;
+    turned += e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1);
+    const {need, step:by} = m.map.wheel;
+    if (Math.abs(turned) < need) return;
+    const r = box.getBoundingClientRect(), step = turned < 0 ? by : -by;
+    turned = 0;
+    zoom(step, [e.clientX - r.left, e.clientY - r.top], true);
+  }, {passive:false, capture:true});
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+  box.addEventListener('dragstart', e => e.preventDefault());
+  /* 끌고 난 뒤 손을 뗀 것이 '누르기'로 처리되지 않게 */
+  box.addEventListener('click', e => { if (m.dragged && !e.target.closest('.e-zoom')){ e.stopPropagation(); e.preventDefault(); } }, true);
+}
 function drawMap(id, points, pad = 36){
   const box = el(id);
   let m = maps[id];
@@ -1597,8 +1687,10 @@ function drawMap(id, points, pad = 36){
   if (!m.map){
     m.map = mapKit.create(box.querySelector('.e-real'), () => box.classList.add('live'));
     m.markers = [];
-    if (id === 'medicMap') m.map.onTap(pos => { if (place === 'pick') moveTo('pick', pos); });   // '임의 지정'일 때만 누른 곳으로 옮김
-    m.fit = () => m.map.fit([...m.points.filter(p => !p.far).map(p => p.pos), ...(m.lines || []), ...(m.area || [])], m.pad, m.area?.length > 0);   // far: 화면 범위를 정할 때 빼는 표시
+    if (id === 'medicMap') m.map.onTap(pos => { if (place === 'pick' && !m.dragged) moveTo('pick', pos); });   // '임의 지정'일 때만 누른 곳으로 옮김
+    controls(id, box, m);
+    /* 사용자가 확대·이동한 화면은 구급차 위치·범위·안내 병원이 바뀔 때까지 그대로 둠 */
+    m.fit = () => { if (m.held !== undefined && m.held === viewKey(id)) return; m.held = undefined; m.map.fit([...m.points.filter(p => !p.far).map(p => p.pos), ...(m.lines || []), ...(m.area || [])], m.pad, m.area?.length > 0); };   // far: 화면 범위를 정할 때 빼는 표시
     new ResizeObserver(() => { if (box.offsetWidth){ m.map.resize(); m.fit(); id === 'readyMap' ? placeBubble() : placeTag(); } }).observe(box);
   }
   m.markers.forEach(x => x.remove());
@@ -1607,6 +1699,7 @@ function drawMap(id, points, pad = 36){
   m.markers = points.map(p => m.map.marker(p.pos, `<div class="e-pin${p.onTap ? ' tap' : ''}${p.small ? ' dot' : ''}${p.mark === '🚑' ? ' amb' : ''}"${p.hpid ? ` data-hp="${p.hpid}"` : ''} style="--pin:${p.color};--see:${p.ink === WHITE ? 78 : 58}%;background:${p.color};color:${p.ink || '#fff'}">${p.mark === '🚑' ? '<i class="e-amb"></i>' : p.mark}${p.extra || ''}</div>`, p.extra ? '' : p.label, p.onTap));
 }
 
+const ROUTE = [GREEN, '#4fa587', '#93cdb7'];   // 경로 선 색: 1·2·3순위
 /* ── ⓪ 구급대 화면(출동전) ── */
 const BASE = [37.5045,127.1130];   // 출동 대기 장소 (가상)
 const GEAR = ['산소통·마스크','산소포화도 측정기','혈압계','혈당 측정기','자동심장충격기(AED)','들것·고정 장비'];
@@ -1691,11 +1784,20 @@ function showLifts(){
   readyMap();
 }
 const expired = l => /^\d{8}$/.test(l.applcEnDt) && l.applcEnDt < new Date().toLocaleDateString('sv-SE').replaceAll('-', '');
+/* 출동 대기 장소에서 현장까지 도로를 따라가는 길. 두 곳이 정해져 있어 미리 받아 둔 경로를 씀 (OpenStreetMap 도로, 교통상황 미반영).
+   BASE나 ME를 바꾸면 이 경로도 다시 받아야 함 */
+const READY_PATH = [[37.504425,127.112895],[37.504313,127.113023],[37.504073,127.11338],[37.50377,127.11381],[37.50442,127.11452],[37.504518,127.114595],[37.505296,127.115162],[37.505625,127.115362],[37.506487,127.115888],[37.507286,127.116394],[37.50766,127.116628],[37.507752,127.116686],[37.507879,127.116503],[37.50821,127.115944],[37.508516,127.115387],[37.508709,127.115048],[37.509366,127.113881],[37.509532,127.11359],[37.509775,127.113155],[37.510079,127.112587],[37.510095,127.112557],[37.51028,127.112202],[37.510468,127.111861],[37.510502,127.111799],[37.510791,127.111183],[37.510845,127.111138],[37.511473,127.109603],[37.511751,127.108928],[37.511793,127.108824],[37.511971,127.108338],[37.512005,127.108246],[37.512006,127.108135],[37.512154,127.108069],[37.512519,127.107904],[37.512953,127.107703],[37.513123,127.107628],[37.513653,127.10742],[37.513764,127.107376],[37.51396,127.107297],[37.51413,127.107229],[37.51457,127.107048],[37.514956,127.106889],[37.514907,127.106749],[37.514875,127.106479],[37.514862,127.106358],[37.514877,127.106192],[37.514882,127.106144],[37.514801,127.105896]];
+let readyLine = null;
 const readyMap = () => {
+  if (maps.readyMap) maps.readyMap.lines = READY_PATH;   // 길이 지도 안에 다 들어오게
   drawMap('readyMap', [
     {pos:BASE, color:GREEN, ink:DEEP, mark:'🚑', label:'우리 구급차'},
     {pos:ME, color:'#e5383b', mark:'', label:'환자 현장', above:true, extra:liftBubble(), onTap:tapSite}
   ], [215, 36, 36, 36]);   // 말풍선이 뜰 자리를 늘 비워 둬, 마우스를 올려도 지도가 움직이지 않음
+  if (maps.readyMap.map && !readyLine){
+    readyLine = maps.readyMap.map.route([BASE, ...READY_PATH, ME], {color:ROUTE[0], weight:7, opacity:.95});
+    maps.readyMap.lines = READY_PATH; maps.readyMap.fit();
+  }
   placeBubble();
 };
 function tapSite(e){
@@ -1784,12 +1886,15 @@ vitalInputs.forEach(i => {
 });
 readVitals();
 
-/* 자동분류와 유사 병명: 증상과 입력한 수치를 함께 보는 단순 규칙 (시연용 가정, 진단 아님).
-   뇌졸중 증상이 있거나 아래 '위험 수치'가 하나라도 있으면 긴급, 아니면 주의.
+/* 자동분류와 유사 병명: 고른 증상과 입력한 수치를 함께 보는 단순 점수 규칙 (시연용 가정, 진단 아님).
+   병명마다 맞는 증상·수치에 점수를 더해 높은 순서로 보여 줌. 점수는 팀이 확인하고 고칠 것.
+   긴급: '위급 증상'이나 아래 '위험 수치'가 하나라도 있거나, 위급한 병명이 첫 번째이거나 5점 이상일 때. 아니면 주의.
    혈압·맥박·체온·산소포화도·의식 기준은 조기경보점수 NEWS2에서 한 항목만으로 3점이 되는 값을 참고했고, 이완기 혈압과 혈당은 따로 정한 값 */
+const RED = ['언어장애','편마비','안면마비','의식소실','경련','가슴통증','토혈·혈변'];
 function judge(){
   const n = k => num(vital[k]), at = (k, test) => n(k) !== null && test(n(k));
-  const speech = symptoms.has('언어장애'), side = symptoms.has('편마비'), stroke = speech || side;
+  const s = (...names) => names.some(x => symptoms.has(x));
+  const p = (test, score) => test ? score : 0;
   const danger = [
     (at('sys', v => v <= 90 || v >= 220) || at('dia', v => v >= 120)) && `혈압 ${bpText()}`,
     at('hr', v => v <= 40 || v >= 131) && `맥박 ${vital.hr}`,
@@ -1798,26 +1903,63 @@ function judge(){
     at('sugar', v => v < 54 || v >= 300) && `혈당 ${vital.sugar}`,
     vital.mind !== '명료' && `의식 ${vital.mind}`
   ].filter(Boolean);
+  const drowsy = vital.mind !== '명료', low = at('sys', v => v <= 90), high = at('sys', v => v >= 180) || at('dia', v => v >= 120);
+  const fever = s('발열') || at('temp', v => v >= 37.5), poorO2 = s('산소포화도 저하') || at('spo2', v => v < 95);
+  const nerve = p(s('언어장애'), 3) + p(s('편마비'), 3) + p(s('안면마비'), 3), chest = s('가슴통증'), breath = s('호흡곤란'), belly = s('복통'), hurt = s('외상·출혈');
   const lowSugar = at('sugar', v => v < 70);
-  /* [유사 병명, 다시 확인할 것] */
-  const maybe = [
-    lowSugar && ['저혈당', '혈당'],
-    at('sugar', v => v >= 300) && ['고혈당', '혈당'],
-    at('sys', v => v <= 90) && ['쇼크(저혈압)', '혈압'],
-    (at('sys', v => v >= 180) || at('dia', v => v >= 120)) && ['고혈압 응급', '혈압'],
-    (at('spo2', v => v < 95) || symptoms.has('호흡불규칙') || symptoms.has('산소포화도 저하')) && ['호흡 문제', '호흡·산소포화도'],
-    at('hr', v => v <= 40 || v >= 131) && ['부정맥', '맥박'],
-    at('temp', v => v >= 37.5) && ['감염·발열', '체온'],
-    at('temp', v => v <= 35) && ['저체온증', '체온'],
-    vital.mind !== '명료' && ['의식 저하', '의식 상태']
-  ].filter(Boolean);
-  const first = lowSugar ? '. 혈당이 낮으니 저혈당부터 확인하세요' : '';
-  const html = speech && side ? `<b>뇌졸중 의심</b>함께 살펴볼 병명: 일과성 허혈발작, 뇌출혈, 저혈당${first}`
-    : stroke ? `<b>뇌졸중 가능성</b>증상 발생 시각과 반대쪽 팔·다리 힘을 다시 확인하세요${first}`
-    : maybe.length ? `<b>${maybe.map(m => m[0]).join(' · ')} 가능성</b>다시 확인할 것: ${[...new Set(maybe.map(m => m[1]))].join(', ')}`
+  const sepsis = p(at('sys', v => v <= 100), 1) + p(drowsy, 1) + p(at('hr', v => v > 110), 1) + p(at('spo2', v => v < 92), 1);
+  /* [병명, 점수, 확인할 것, 위급한 병이면 1]. 점수가 같으면 위에 있는 것이 먼저 */
+  const list = [
+    ['뇌졸중', nerve && nerve + p(s('고혈압') || at('sys', v => v >= 140), 1) + p(s('어지럼증'), 1), '증상이 시작된 시각, 얼굴·팔 처짐, 혈당', 1],
+    ['뇌출혈', nerve ? 2 + p(s('심한 두통'), 3) + p(s('구토'), 1) + p(drowsy, 1) : p(s('심한 두통'), 2 + p(high, 1) + p(s('구토'), 1) + p(drowsy, 2)), '두통이 시작된 시각, 의식 변화, 양쪽 동공, 피를 묽게 하는 약', 1],
+    ['일과성 허혈발작', p(nerve && !drowsy, 2), '증상이 이어진 시간과 회복 여부'],
+    ['저혈당', p(lowSugar, 6 + p(s('식은땀'), 1)), '혈당 재측정, 당뇨약·인슐린 사용'],
+    ['고혈당성 응급', p(at('sugar', v => v >= 250), 4 + p(s('구토', '복통'), 1) + p(breath || s('호흡불규칙'), 1)), '혈당 재측정, 당뇨병 여부, 호흡 양상'],
+    ['출혈성 쇼크', p((hurt || s('토혈·혈변')) && (low || at('hr', v => v >= 120)), 7), '출혈 부위와 양, 지혈, 혈압', 1],
+    ['외상성 뇌손상', p(hurt && (drowsy || s('심한 두통', '의식소실', '구토')), 6), '다친 상황, 의식 변화, 양쪽 동공', 1],
+    ['아나필락시스', p(s('두드러기', '얼굴·목 부종') && (breath || s('쌕쌕거림') || low), 7), '새로 먹은 음식·약, 벌 쏘임, 기도 부종', 1],
+    ['급성 심근경색', p(chest, 3 + p(s('식은땀'), 2) + p(breath, 1) + p(s('구토'), 1) + p(low, 1)), '12유도 심전도, 통증 시작 시각과 퍼지는 부위', 1],
+    ['대동맥박리', p(chest && (s('허리·옆구리 통증') || high), 2 + p(s('허리·옆구리 통증'), 3) + p(nerve, 1)), '양팔 혈압 차이, 찢어지는 듯한 통증', 1],
+    ['폐색전증', p(chest && breath, 2 + p(poorO2, 1) + p(at('hr', v => v > 100), 1)), '다리 부종·통증, 최근 수술이나 오래 누워 있었는지', 1],
+    ['협심증', p(chest, 3), '통증이 이어진 시간, 쉬면 나아지는지'],
+    ['기흉', p(chest && breath, 2), '양쪽 호흡음 차이'],
+    ['패혈증', p(fever && sepsis >= 2, 4 + sepsis), '감염 부위, 혈압, 의식 변화', 1],
+    ['열사병', p(at('temp', v => v >= 40), 6), '더운 곳에 있었는지, 의식 변화', 1],
+    ['저체온증', p(at('temp', v => v <= 35), 5), '추운 곳에 있었는지, 심부 체온'],
+    ['뇌전증 발작', p(s('경련'), 5 + p(s('의식소실'), 1)), '경련이 이어진 시간, 과거 발작 여부, 혈당', 1],
+    ['위장관 출혈', p(s('토혈·혈변'), 5), '피의 색과 양, 혈압, 간 질환·복용 중인 약', 1],
+    ['부정맥', Math.max(p(s('두근거림'), 4), p(at('hr', v => v <= 50 || v >= 131), 4)) && 4 + p(s('어지럼증', '의식소실'), 1), '심전도, 맥박이 규칙적인지'],
+    ['천식·COPD 악화', p(s('쌕쌕거림'), 4 + p(breath, 1) + p(poorO2, 1)), '호흡음, 흡입기 사용, 과거 병력'],
+    ['폐렴', p(s('기침·가래') && (fever || poorO2 || breath), 2 + p(fever, 2) + p(poorO2, 1) + p(breath, 1)), '체온, 호흡음, 가래 색'],
+    ['심부전·폐부종', p(breath && (s('기침·가래', '고혈압') || high), 2 + p(poorO2, 1) + p(high, 1)), '누우면 더 숨찬지, 다리 부종'],
+    ['호흡부전', p(breath, 2) + p(s('호흡불규칙'), 2) + p(poorO2, p(at('spo2', v => v <= 91), 1) + 2), '기도, 호흡수, 산소포화도 재측정'],
+    ['과호흡·공황발작', p(s('두근거림') && breath && at('spo2', v => v >= 95), 4), '손발 저림, 심장·폐 질환이 아닌지 먼저 확인'],
+    ['실신', p(s('의식소실'), 3 + p(s('어지럼증'), 1)), '쓰러진 상황, 심전도, 혈당'],
+    ['쇼크', p(low, 4 + p(s('식은땀'), 1)), '혈압 재측정, 피부색·온도, 출혈'],
+    ['급성 충수염', p(belly, 3 + p(fever, 1) + p(s('구토'), 1) - p(s('설사'), 1)), '아픈 위치(오른쪽 아랫배), 열'],
+    ['급성 위장염', p(s('설사'), 4 + p(s('구토'), 1) + p(belly, 1)) || p(s('구토') && !chest && !s('심한 두통') && !nerve, 2 + p(belly, 1)), '먹은 음식, 탈수 정도'],
+    ['담낭염·췌장염', p(belly, 2 + p(s('구토'), 1)), '윗배 통증, 식사·음주'],
+    ['요로결석', p(s('허리·옆구리 통증') && !chest, 4 + p(s('구토'), 1)), '통증 위치, 소변 색'],
+    ['탈수', p(s('설사', '구토') && (at('sys', v => v <= 100) || at('hr', v => v > 110)), 3), '소변량, 입 마름, 혈압'],
+    ['골절', p(s('골절 의심'), 4 + p(hurt, 1)), '다친 곳 아래의 맥박·감각·움직임, 고정'],
+    ['외상성 출혈', p(hurt, 4), '출혈 부위와 양, 지혈'],
+    ['알레르기 반응', p(s('두드러기', '얼굴·목 부종'), 3), '새로 먹은 음식·약, 숨쉬기 불편한지'],
+    ['고혈압 응급', p(high, 3 + p(s('심한 두통'), 1)), '혈압 재측정, 두통·시야 이상'],
+    ['고혈압', p(s('고혈압') && !high, 2), '혈압 재측정, 혈압약 복용'],
+    ['이석증·전정신경염', p(s('어지럼증') && !nerve, 2 + p(s('구토'), 1)), '빙빙 도는 느낌인지, 걸을 수 있는지'],
+    ['편두통', p(s('심한 두통') && !nerve && !hurt, 2), '평소와 다른 두통인지'],
+    ['독감·감염성 질환', p(fever, 2 + p(s('기침·가래'), 1)), '체온, 접촉한 사람'],
+    ['대사성 뇌증', p(drowsy, 2), '혈당, 기도·호흡, 양쪽 동공, 간·콩팥 질환'],
+    ['약물·알코올 중독', p(drowsy, 2), '주변의 약·술, 복용한 양']
+  ].filter(d => d[1] >= 2).sort((a, b) => b[1] - a[1]);
+  const top = list[0], more = list.slice(1, 4).map(d => d[0]);
+  const red = RED.filter(x => symptoms.has(x)), grave = list.filter(d => d[3] && (d[1] >= 5 || d === top)).map(d => d[0]);
+  const html = top
+    ? `<b>${top[0]} 의심</b>${more.length ? `함께 살펴볼 병명: ${more.join(', ')}<br>` : ''}확인할 것: ${top[2]}${lowSugar && top[0] !== '저혈당' ? '<br>혈당이 낮으니 저혈당부터 확인하세요' : ''}`
     : ['sys', 'hr', 'temp', 'spo2', 'sugar'].some(k => n(k) === null) ? '<b>아직 판단하기 어려움</b>비어 있는 수치를 입력해 주세요'
+    : symptoms.size ? '<b>아직 판단하기 어려움</b>다른 증상도 있는지 확인해 주세요'
     : '<b>뚜렷한 위험 신호 없음</b>증상과 수치를 계속 확인하세요';
-  return {stroke, danger, urgent:stroke || danger.length > 0, html};
+  return {red, grave, danger, top, urgent:red.length + grave.length + danger.length > 0, html};
 }
 function showTriage(){
   const {urgent, html} = judge(), card = document.querySelector('.e-patient');
@@ -1891,7 +2033,7 @@ const nearTag = h => `<span class="e-near${tagUp(h) ? ' up' : ''}">가장 가까
 let guide = null;   // 누른 병원의 hpid
 const guided = () => ranked.find(h => h.hpid === guide) || null;
 function guideTo(h){ guide = h.hpid; redrawMap = true; setTimeout(renderRanks); }
-/* 추천 병원 칸을 눌러도 같은 경로 안내. 지도가 화면 밖이면 지도로 이동 */
+/* 추천 병원 칸을 눌러도 같은 경로 안내. 화면은 움직이지 않음 */
 /* 전화·전송할 병원 선택 . 추천 병원 칸에 표시 */
 function pickHospital(n){
   pick = n;
@@ -1963,8 +2105,6 @@ function guideCard(e){
   if (!h) return;
   guideTo(h);
   if (!calling) pickHospital(+card.dataset.n + 1);   // 환자 정보를 보낼 병원도 함께 선택
-  const map = el('medicMap').getBoundingClientRect(), top = document.querySelector('.top').getBoundingClientRect().bottom;
-  if (map.top < top || map.bottom > innerHeight) document.querySelector('.e-mapcard').scrollIntoView({block:'center', behavior:'smooth'});
 }
 el('circles').onclick = guideCard;
 el('circles').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); guideCard(e); } };
@@ -1977,7 +2117,7 @@ function placeTag(){
     const box = el('medicMap'), tag = box.querySelector('.e-near');
     if (!tag || !box.offsetWidth) return;
     const area = box.getBoundingClientRect();
-    const pins = [...box.querySelectorAll('.e-pin:not(.dot), .leaflet-control-zoom')].map(p => p.getBoundingClientRect());
+    const pins = [...box.querySelectorAll('.e-pin:not(.dot), .e-zoom')].map(p => p.getBoundingClientRect());
     const first = tag.dataset.side ||= tag.classList.contains('up') ? 'up' : '';
     const put = ([side, dx, dy = 0]) => { tag.className = `e-near ${side}`; tag.style.setProperty('--dx', `${dx}px`); tag.style.setProperty('--dy', `${dy}px`); };
     const corner = (right, bottom) => {   // 자리가 없을 때: 지도 구석
@@ -2003,7 +2143,7 @@ function placeTag(){
   requestAnimationFrame(place); setTimeout(place, 400);   // 지도가 자리를 잡은 뒤 한 번 더
 }
 
-/* 우리 구급차에서 1·2·3순위 병원까지 가는 길. 안내 중인 병원은 진하게, 나머지는 연하게.
+/* 우리 구급차에서 1·2·3순위 병원까지 가는 길. 세 길을 모두 보여 줌. 1순위는 1순위 버튼과 같은 초록, 2·3순위로 갈수록 연하게. 안내 중인 병원은 굵게.
    실선은 도로 경로(카카오 길찾기, 안 되면 OpenStreetMap 도로), 점선은 둘 다 못 받았을 때의 직선 */
 let routeLines = [], routesShown = '';
 function drawRoutes(){
@@ -2017,7 +2157,7 @@ function drawRoutes(){
   maps.medicMap.lines = ranked.flatMap(h => h.path || []);
   maps.medicMap.fit();   // 경로가 화면에 다 들어오게
   routeLines = [...ranked.filter(h => h !== to), ...(to ? [to] : [])]   // 안내 중인 경로를 맨 위에
-    .map(h => m.route(h.path ? [here, ...h.path, h.pos] : [here, h.pos], {color:DEEP, weight:h === to ? 7 : 5, opacity:h === to ? .95 : .35, dash:!h.path}));
+    .map(h => m.route(h.path ? [here, ...h.path, h.pos] : [here, h.pos], {color:ROUTE[ranked.indexOf(h)], weight:h === to ? 8 : 5, opacity:.95, dash:!h.path}));
   placeTag();
 }
 /* '45분 이내'·'15분 이내': 그 시간 안에 갈 수 있는 곳을 지도에 원으로 표시하고 원에 맞춰 확대·축소.
@@ -2198,14 +2338,15 @@ el('askOpen').onclick = () => {
   el('askOpen').setAttribute('aria-expanded', !box.hidden);
 };
 el('askBox').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
-  const {stroke, danger, urgent} = judge();
+  const {red, grave, danger, urgent, top:ill} = judge();
   const top = ranked[0];
   el('askAnswer').textContent = {
     why: urgent
-      ? [stroke && `선택된 증상(${[...symptoms].join(', ')}) 가운데 언어장애·편마비는 뇌졸중에서 흔히 보이는 증상이에요.`,
+      ? [red.length && `선택된 증상 가운데 ${red.join(', ')}은(는) 위급할 수 있는 증상이에요.`,
+         !red.length && grave.length && `증상과 수치를 함께 보면 위급한 병(${grave.join(', ')})일 수 있어요.`,
          danger.length && `입력한 수치 가운데 ${danger.join(', ')}은(는) 위험 기준에 들어가요.`, `그래서 '긴급'으로 표시했어요.`].filter(Boolean).join(' ')
-      : `언어장애·편마비가 선택되지 않았고 위험 기준에 드는 수치도 없어 '주의'로 표시했어요. 혈압(${bpText()})과 산소포화도(${vital.spo2 ? vital.spo2 + '%' : '미입력'})는 계속 확인해 주세요.`,
-    check: '증상이 시작된 시각(마지막으로 정상이던 시각), 혈당, 기도·호흡·산소포화도, 복용 중인 약(특히 피를 묽게 하는 약)을 확인하세요.',
+      : `위급 증상이 선택되지 않았고 위험 기준에 드는 수치도 없어 '주의'로 표시했어요. 혈압(${bpText()})과 산소포화도(${vital.spo2 ? vital.spo2 + '%' : '미입력'})는 계속 확인해 주세요.`,
+    check: (ill ? `${ill[0]}이(가) 의심되면 ${ill[2]}을(를) 확인하세요. 공통으로 ` : '') + '증상이 시작된 시각(마지막으로 정상이던 시각), 혈당, 기도·호흡·산소포화도, 복용 중인 약(특히 피를 묽게 하는 약)을 확인하세요.',
     where: top
       ? `지금 순위 기준으로는 ${top.name}이 1순위예요. 이동 ${mins(top.move)}, 추정 대기 ${top.wait}분, 실시간 병상 수는 ${bedText(top)}입니다. 전화로 수용 여부를 확인하세요.`
       : '지금 탐색 범위 안에는 병원이 없어요. 범위를 넓혀 주세요.'
@@ -2287,7 +2428,7 @@ function er(){
   if (sent){
     sent.eta = host.move;
     sent.info = list_;
-    sent.ai = symptoms.has('언어장애') || symptoms.has('편마비') ? 'AI - 뇌졸중 의심' : '';
+    sent.ai = judge().top ? `AI - ${judge().top[0]} 의심` : '';
     sent.sev = judge().urgent ? 'high' : 'mid';
     sent.title = `새 환자 ${patientName()}`;
     sent.vitals = [vital.sys || vital.dia ? `${vital.sys || '?'}-${vital.dia || '?'}` : '-', vital.hr || '-', vital.temp || '-', vital.spo2 || '-', vital.sugar || '-', vital.mind];
@@ -2303,10 +2444,17 @@ function er(){
   el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${mins(p.eta)} 뒤 도착</b><span>${p.info}</span><span class="e-vline">${p.vitals.join('/')}</span>${p.ai ?`<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.answer === 'yes' ? '<em class="ok">승인됨</em>' : p.answer === 'no' ? '<em class="no">거절됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
   el('erList').querySelectorAll('button').forEach(b => b.onclick = () => {
     const id = b.dataset.p === 'new' ? 'new' : +b.dataset.p;
-    if (id === cur.id && cur.answer === 'yes' && !cur.done) return unapprove();   // 승인된 환자를 한 번 더 누르면 승인 취소
+    if (id === cur.id && cur.done) return unassign();   // 병상이 배정된 환자를 한 번 더 누르면 배정만 취소 (승인은 유지)
+    if (id === cur.id && cur.answer === 'yes') return unapprove();   // 승인된 환자를 한 번 더 누르면 승인 취소
     if (id !== cur.id) pressedAt = Date.now();
     selected = id; er();
   });
+  const unassign = () => {
+    if (Date.now() - pressedAt < 600) return;
+    cur.done = false; pressedAt = Date.now();   // 이어서 바로 누른 것이 승인 취소까지 가지 않게
+    er();
+    el('erList').querySelector(`[data-p="${cur.id}"]`).focus({preventScroll:true});
+  };
   /* 승인 취소: 승인 전으로 되돌리고, 배정한 병상이 있으면 돌려놓음. 방금 누른 직후(0.6초)의 두 번 누름은 무시 */
   const unapprove = () => {
     if (Date.now() - pressedAt < 600) return;
