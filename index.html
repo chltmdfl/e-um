@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이음 E-UM 응급 이송 도우미</title>
-<meta name="claude:search" content="이음(E-UM)은 응급환자를 지금 치료할 수 있는 병원으로 연결하는 과정을 점수로 보여주는 학생 시연용 화면이다. 상황 버튼과 조절 막대를 움직이면 구급대원 앱과 AI 분석 상황판이 함께 바뀐다. 모든 병원과 수치는 가상이다.">
+<meta name="claude:search" content="이음(E-UM)은 응급환자를 지금 치료할 수 있는 병원으로 연결하는 과정을 점수로 보여주는 학생 시연용 화면이다. 상황 버튼과 조절 막대를 움직이면 구급대원 앱, 지도, 점수 근거가 함께 바뀌고, 가상 도시의 이송 통계를 볼 수 있다. 모든 병원과 수치는 가상이다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* 배치: 상단 바(상황 버튼) + 왼쪽 38% 스마트폰, 오른쪽 62% 상황판. 900px 미만은 탭 전환 */
 :root{
@@ -99,8 +100,6 @@ ol small{display:block;font-size:12px;color:var(--muted)}
 .ai{width:46px;height:46px;flex-shrink:0;border-radius:14px;background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center}
 .explain p{font-size:clamp(16px,1.4vw,21px);font-weight:700;line-height:1.45}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
-.map{margin-top:12px;border-radius:14px;overflow:hidden;background:#e8eef5}
-.map svg{display:block;width:100%;height:auto;font-family:var(--font)}
 .ctl{display:grid;gap:11px;margin-top:12px}
 .ctl label,.ctl .lab{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}
 .ctl output{color:var(--brand);font-weight:700}
@@ -111,11 +110,26 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
 .factor{margin-top:14px}
 .factor .t{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:13.5px}
 .factor .t b{white-space:nowrap}
-.track{height:10px;border-radius:9px;background:#edf1f6;overflow:hidden;margin:5px 0 3px}
-.fill{height:100%;border-radius:9px;background:var(--brand);transition:width .4s}
+.track{display:block;height:10px;border-radius:9px;background:#edf1f6;overflow:hidden;margin:5px 0 3px}
+.fill{display:block;height:100%;border-radius:9px;background:var(--brand);transition:width .4s}
 .cap{margin-top:14px;padding:10px 13px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-weight:700;font-size:13px}
 .cap[hidden]{display:none}
-.sum{font-size:13px;font-weight:700;color:var(--level)}
+.sum{margin-top:14px;font-size:13px;font-weight:700;color:var(--level)}
+.total{display:flex;align-items:baseline;gap:8px;margin-top:8px;color:var(--level);font-weight:700}
+.total b{font-size:48px;line-height:1.1}
+.weights{display:flex;gap:2px;margin-top:8px;color:#fff;font-size:11.5px;font-weight:700;text-align:center;line-height:1.3}
+.weights span{flex-basis:0;min-width:0;display:grid;place-content:center;padding:5px 2px;background:var(--navy);border-radius:6px}
+.weights span:nth-child(2){background:#1d365e}
+.weights span:nth-child(3){background:#31507f}
+.weights span:nth-child(4){background:#4a6a99}
+.factor .fill{background:var(--level)}
+.factor .t em{font-style:normal;font-weight:600;font-size:12px;color:var(--muted);margin-left:6px}
+.mapbox{box-shadow:0 0 0 2px var(--level)}
+.hours .now i,.rank button[aria-pressed=true] .fill{background:var(--level)!important}
+.hours .now{color:var(--level);font-weight:700}
+.locate{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:10px}
+.locate .btn{line-height:1.35;padding:8px}
+.where{margin-top:8px;font-size:13px;font-weight:700;color:var(--brand)}
 .compare{display:grid;gap:12px;margin-top:12px}
 .h{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .h.on{border:2px solid var(--brand);padding:13px 15px}
@@ -127,6 +141,47 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
 .h dd{font-weight:700}
 .tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--brand-soft);color:var(--brand);margin-left:8px;white-space:nowrap}
 .foot{text-align:center;font-size:12.5px;color:var(--muted)}
+
+/* 지도: 높이를 고정해 처음부터 빈 칸이나 찌그러짐이 없게 함. 실제 지도가 뜨기 전에는 그린 지도를 보여줌 */
+.mapbox{position:relative;z-index:0;isolation:isolate;height:340px;margin-top:12px;border-radius:14px;overflow:hidden;background:#e8eef5}
+.mapbox>svg{display:block;width:100%;height:100%;font-family:var(--font)}
+.mapbox>svg [data-h]{cursor:pointer}
+#realmap{position:absolute;inset:0;visibility:hidden}
+.mapbox.live #realmap{visibility:visible}
+.mapbox.live>svg{visibility:hidden}
+.pin{width:30px;height:30px;border-radius:50%;background:#7d8ca2;color:#fff;border:3px solid #fff;display:grid;place-items:center;font:700 13px var(--font);box-shadow:0 3px 10px rgba(16,29,46,.35)}
+.pin.pick{background:var(--level)}
+.pin.me{background:var(--navy);font-size:20px}
+.pin.sel{outline:3px solid var(--brand);outline-offset:2px}
+.detail{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);font-size:13px;min-height:84px}
+.mapnote{margin-top:6px;font-size:12px;color:var(--muted)}
+
+/* 가상 도시 통계 */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tiles div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--muted)}
+.tiles b{display:block;font-size:24px;line-height:1.35;color:var(--ink)}
+.rank{display:grid;gap:4px;margin-top:10px}
+.rank button{display:grid;grid-template-columns:58px minmax(0,1fr) 56px;gap:10px;align-items:center;width:100%;min-height:40px;text-align:left;background:none;border:1px solid transparent;border-radius:11px;padding:6px 8px;font-size:13.5px;font-weight:600}
+.rank button:hover{background:#f4f7fb}
+.rank button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
+.rank button>span:last-child{text-align:right}
+.rank .fill{background:#8c9bb1}
+.rank button[aria-pressed=true] .fill{background:var(--brand)}
+.hours{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;height:200px;margin-top:12px}
+.hours div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11.5px;color:var(--muted)}
+.hours i{display:block;width:100%;background:#b5c2d6;border-radius:6px 6px 0 0}
+.hours .peak i{background:var(--brand)}
+.hours .peak{color:var(--ink);font-weight:700}
+.types{display:grid;gap:9px;margin-top:12px}
+.types div{display:grid;grid-template-columns:82px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:13px}
+.types .track{margin:0}
+.types span:last-child{text-align:right;color:var(--muted)}
+.cases{list-style:none;margin-top:8px}
+.cases li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.cases li:last-child{border-bottom:0}
+.cases time{font-weight:700}
+.cases small{display:block;font-size:12px;color:var(--muted)}
+.cases b{font-size:12.5px;white-space:nowrap}
 
 @media (max-width:899px){
   body{font-size:16px}
@@ -150,6 +205,8 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
   .dock{position:sticky;bottom:0;margin:0 -12px -28px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
   .board .box{padding:16px}
   .two{grid-template-columns:minmax(0,1fr)}
+  .mapbox{height:300px}
+  .tiles{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -179,11 +236,11 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
 <main>
   <section class="phone-col" aria-label="시민 앱 화면, 구급대원용">
     <div class="phone"><div class="screen">
-      <div class="status" aria-hidden="true"><span>14:05</span><span class="island"></span><span class="signal"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span></div>
-      <div class="apphead"><h1>구급대원 앱</h1><span class="pill" id="pill">원활</span></div>
+      <div class="status" aria-hidden="true"><span id="clock">14:05</span><span class="island"></span><span class="signal"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span></div>
+      <div class="apphead"><h1>구급대원 앱</h1><span class="pill" id="pill">안심</span></div>
       <div class="scroll">
         <div class="box patient">
-          <div><strong id="case">교통사고 환자 이송</strong><span class="sub" id="caseSub">45세 · 오토바이 사고 (가상)</span></div>
+          <div><strong>교통사고 환자 이송</strong><span class="sub">45세 · 오토바이 사고 (가상)</span></div>
           <div class="ktas"><b id="ktas">4</b><span>Pre-KTAS</span></div>
         </div>
         <div class="box hero">
@@ -192,6 +249,14 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
             <div><span class="sub">지금 향하는 병원</span><p class="hosp" id="hosp">A병원</p><p class="sub" id="eta">도착 예정 14분</p></div>
           </div>
           <p class="verdict" id="verdict">바로 이송하세요</p>
+        </div>
+        <div class="box">
+          <h2>출발 위치</h2>
+          <p class="sub" id="locStatus" aria-live="polite">지금은 가상 도시 '이음시' 중심에서 출발해요.</p>
+          <div class="locate">
+            <button type="button" class="btn" id="locate" aria-pressed="false">내 위치 확인</button>
+            <button type="button" class="btn" id="demoLoc" aria-pressed="false">가상 위치(서울 아산병원)로 체험하기</button>
+          </div>
         </div>
         <p class="say" id="say" aria-live="polite"></p>
         <div class="box">
@@ -206,7 +271,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
       <div class="dock">
         <button type="button" class="btn primary" id="request">병원 수용 요청</button>
         <button type="button" class="btn" id="other">다음 병원 보기</button>
-        <button type="button" class="btn" id="voice" aria-pressed="false">음성 안내 켜기</button>
+        <button type="button" class="btn" id="voice" aria-pressed="false">음성으로 안내 듣기</button>
       </div>
     </div></div>
   </section>
@@ -219,12 +284,13 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
 
     <div class="two">
       <div class="box">
-        <div class="head"><h2>도시 이송 지도</h2><span class="sub">가상 도시 · 굵은 선이 현재 경로</span></div>
-        <div class="map">
-          <svg viewBox="0 0 400 320" role="img" aria-label="구급차에서 A병원과 B병원까지의 가상 경로 지도">
-            <rect width="400" height="320" fill="#e8eef5"/>
-            <path d="M-10 262C80 232 160 300 260 278S370 232 410 244" fill="none" stroke="#bfdaf3" stroke-width="28"/>
-            <g fill="#dbe9dc"><rect x="96" y="104" width="96" height="60" rx="8"/><rect x="246" y="190" width="70" height="44" rx="8"/></g>
+        <div class="head"><h2>도시 이송 지도</h2><span class="sub">병원을 누르면 정보가 보여요</span></div>
+        <p class="where" id="where">출발: 이음시 중심 (가상)</p>
+        <div class="mapbox" id="mapbox">
+          <svg viewBox="0 0 400 320" role="group" aria-label="구급차와 가상 병원 5곳의 약식 지도">
+            <rect x="-200" y="-100" width="800" height="520" fill="#e8eef5"/>
+            <path d="M-10 282C80 262 160 312 260 292S370 248 410 262" fill="none" stroke="#bfdaf3" stroke-width="24"/>
+            <g fill="#dbe9dc"><rect x="96" y="104" width="96" height="60" rx="8"/><rect x="246" y="198" width="64" height="44" rx="8"/></g>
             <g stroke="#fff" stroke-width="12" fill="none"><path d="M0 84H400M0 180H400M76 0V320M220 0V320M332 0V320"/></g>
             <path id="jam" d="M76 180H220V84" fill="none" stroke="#e8884a" stroke-width="12" stroke-linejoin="round"/>
             <path id="routeB" d="M76 180V84" fill="none" stroke-linecap="round"/>
@@ -232,22 +298,27 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
             <g font-size="13" font-weight="700" text-anchor="middle" fill="#101d2e">
               <circle cx="76" cy="180" r="17" fill="#0b1a30" stroke="#fff" stroke-width="3"/>
               <path d="M76 172v16M68 180h16" stroke="#fff" stroke-width="4"/>
-              <text x="76" y="216">구급차</text>
-              <circle id="pinA" cx="332" cy="84" r="18" stroke="#fff" stroke-width="3"/><text x="332" y="89" fill="#fff">A</text><text x="332" y="50" id="mapA"></text>
-              <circle id="pinB" cx="76" cy="84" r="18" stroke="#fff" stroke-width="3"/><text x="76" y="89" fill="#fff">B</text><text x="76" y="50" id="mapB"></text>
+              <text x="76" y="216" id="mapMe">구급차</text>
+              <g data-h="A" tabindex="0" role="button" aria-label="A병원 정보"><circle id="pinA" cx="332" cy="84" r="18" stroke="#fff" stroke-width="3"/><text x="332" y="89" fill="#fff">A</text><text x="332" y="50" id="mapA">A병원</text></g>
+              <g data-h="B" tabindex="0" role="button" aria-label="B병원 정보"><circle id="pinB" cx="76" cy="84" r="18" stroke="#fff" stroke-width="3"/><text x="76" y="89" fill="#fff">B</text><text x="76" y="50" id="mapB">B병원</text></g>
+              <g data-h="C" tabindex="0" role="button" aria-label="C병원 정보"><circle cx="150" cy="246" r="14" fill="#7d8ca2" stroke="#fff" stroke-width="3"/><text x="150" y="251" fill="#fff">C</text></g>
+              <g data-h="D" tabindex="0" role="button" aria-label="D병원 정보"><circle cx="368" cy="226" r="14" fill="#7d8ca2" stroke="#fff" stroke-width="3"/><text x="368" y="231" fill="#fff">D</text></g>
+              <g data-h="E" tabindex="0" role="button" aria-label="E병원 정보"><circle cx="170" cy="36" r="14" fill="#7d8ca2" stroke="#fff" stroke-width="3"/><text x="170" y="41" fill="#fff">E</text></g>
             </g>
-            <text x="388" y="308" font-size="11" fill="#5b6b80" text-anchor="end">주황색: 막히는 구간</text>
           </svg>
+          <div id="realmap" aria-label="실제 지도 배경 위의 가상 병원 위치"></div>
         </div>
+        <p class="detail" id="detail" aria-live="polite"></p>
+        <p class="mapnote" id="mapnote">약식 지도입니다. 병원과 경로는 가상입니다. 주황색은 막히는 구간입니다.</p>
       </div>
 
       <div class="box">
         <div class="head"><h2>현장 상황 조절</h2><span class="sub">움직이면 바로 다시 계산</span></div>
         <div class="ctl">
-          <div><label for="sev">환자 중증도 <output id="o-sev"></output></label><input type="range" id="sev" min="1" max="5" step="1"></div>
+          <div><label for="hour">시간대 <output id="o-hour"></output></label><input type="range" id="hour" min="0" max="23" step="1"></div>
           <div><label for="traffic">교통 혼잡도 <output id="o-traffic"></output></label><input type="range" id="traffic" min="0" max="100" step="5"></div>
-          <div><label for="equip">A병원 검사·처치 준비 <output id="o-equip"></output></label><input type="range" id="equip" min="0" max="2" step="1"></div>
-          <div><label for="info">확인한 인계 정보 <output id="o-info"></output></label><input type="range" id="info" min="0" max="5" step="1"></div>
+          <div><label for="sev">환자 중증도 <output id="o-sev"></output></label><input type="range" id="sev" min="1" max="5" step="1"></div>
+          <div><label for="equip"><span id="equipName">A병원 검사·처치 준비</span> <output id="o-equip"></output></label><input type="range" id="equip" min="0" max="2" step="1"></div>
           <div><span class="lab" id="respLabel">A병원 응답</span>
             <div class="seg" role="group" aria-labelledby="respLabel">
               <button type="button" data-resp="ok">수락</button><button type="button" data-resp="wait">대기</button><button type="button" data-resp="no">거절</button>
@@ -259,8 +330,12 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
 
     <div class="two">
       <div class="box">
-        <div class="head"><h2 id="basisTitle">점수 근거</h2><span class="sum" id="sum"></span></div>
+        <div class="head"><h2>AI 판단 점수표</h2><span class="sub" id="basisTitle">A병원</span></div>
+        <div class="total"><b id="aiScore">97</b><span id="aiState">/ 100점 · 안심</span></div>
+        <span class="sub">판단 요소 중요도</span>
+        <div class="weights"><span style="flex-grow:35">검사·처치<br>35%</span><span style="flex-grow:30">도착 시간<br>30%</span><span style="flex-grow:20">수용<br>20%</span><span style="flex-grow:15">인계<br>15%</span></div>
         <div id="factors"></div>
+        <p class="sum" id="sum"></p>
         <p class="cap" id="cap" hidden>안전 규칙 적용: 필수 검사·처치가 불가해 최대 49점입니다.</p>
       </div>
       <div class="box">
@@ -269,7 +344,38 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
       </div>
     </div>
 
-    <p class="foot">가상 데이터를 사용한 학생 시연이며 의학적 판단 도구가 아닙니다. 중요도와 목표 시간은 검증 전 가정값입니다.</p>
+    <div class="box">
+      <div class="head"><h2>가상 도시 '이음시' 응급 이송 현황</h2><span class="sub">최근 1년 · 모두 가상 데이터</span></div>
+      <div class="tiles">
+        <div>상위 5개 병원 이송<b id="sumAll"></b></div>
+        <div>그중 교통사고 환자<b id="sumCrash"></b></div>
+        <div>평균 이송 시간<b id="avgTime"></b></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <div class="head"><h2>환자를 가장 많이 이송한 병원 5곳</h2><span class="sub">누르면 지도에 표시</span></div>
+        <div class="rank" id="rank"></div>
+      </div>
+      <div class="box">
+        <div class="head"><h2>시간대별 이송 건수</h2><span class="sub">18~21시가 가장 많음</span></div>
+        <div class="hours" id="hours" role="img" aria-label="3시간 단위 이송 건수 막대그래프"></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="box">
+        <div class="head"><h2>환자 유형</h2><span class="sub">상위 5개 병원 합계</span></div>
+        <div class="types" id="types"></div>
+      </div>
+      <div class="box">
+        <div class="head"><h2>오늘의 이송 사례</h2><span class="sub">가상 사례</span></div>
+        <ul class="cases" id="cases"></ul>
+      </div>
+    </div>
+
+    <p class="foot">가상 데이터를 사용한 학생 시연이며 의학적 판단 도구가 아닙니다. 중요도와 목표 시간은 검증 전 가정값이고, 도시 통계는 점수 계산에 쓰지 않습니다.</p>
   </section>
 </main>
 
@@ -279,15 +385,89 @@ const INFO = ['증상·사고 발생 시각','혈압·맥박·산소포화도','
 const TARGET = {1:15, 2:20, 3:30, 4:45, 5:45};          // 중증도별 목표 도착 시간(분), 시연용 가정
 const EQUIP = [['불가',0], ['일부·준비 중',18], ['가능',35]];
 const RESP = {ok:['수락',20], wait:['대기',8], no:['거절',0]};
-const LEVEL = {good:'원활', warn:'주의', bad:'긴급'};
+const LEVEL = {good:'안심', warn:'주의', bad:'위험'};
+/* 0~23시의 가상 평균 혼잡도(%). 시간대 막대를 움직이면 이 값이 교통 혼잡도에 들어감 */
+const TRAFFIC = [10,10,10,5,5,10,25,60,70,40,30,30,40,35,20,30,40,60,70,90,60,40,25,15];
 const SCENES = {
-  normal:  {sev:4, traffic:20, equipA:2, equipB:1, respA:'ok',   respB:'wait', info:4},
-  caution: {sev:2, traffic:70, equipA:2, equipB:1, respA:'wait', respB:'wait', info:3},
-  urgent:  {sev:1, traffic:90, equipA:1, equipB:2, respA:'no',   respB:'wait', info:2}
+  normal:  {hour:14, sev:4, traffic:20, equipA:2, equipB:1, respA:'ok',   respB:'wait', info:4},
+  caution: {hour:18, sev:2, traffic:70, equipA:2, equipB:1, respA:'wait', respB:'wait', info:3},
+  urgent:  {hour:19, sev:1, traffic:90, equipA:1, equipB:2, respA:'no',   respB:'wait', info:2}
 };
+
+/* ── 가상 도시 '이음시' 데이터 (모두 지어낸 값) ──
+   transfers: 최근 1년 이송, crash: 그중 교통사고, minutes: 평균 이송 시간, pos: 지도 좌표 */
+const HOSPITALS = [
+  {id:'A', type:'권역응급의료센터', transfers:412, crash:121, minutes:17, beds:30, ct:2, mri:2, angio:'24시간',   trauma:'24시간',   pos:[36.3590,127.4150]},
+  {id:'B', type:'지역응급의료센터', transfers:386, crash:88,  minutes:11, beds:18, ct:1, mri:1, angio:'야간 호출', trauma:'24시간',   pos:[36.3545,127.3960]},
+  {id:'C', type:'지역응급의료센터', transfers:295, crash:57,  minutes:19, beds:14, ct:1, mri:1, angio:'주간만',   trauma:'야간 호출', pos:[36.3400,127.3930]},
+  {id:'D', type:'지역응급의료센터', transfers:241, crash:49,  minutes:22, beds:12, ct:1, mri:0, angio:'없음',     trauma:'야간 호출', pos:[36.3380,127.4180]},
+  {id:'E', type:'지역응급의료기관', transfers:178, crash:29,  minutes:24, beds:8,  ct:1, mri:0, angio:'없음',     trauma:'주간만',   pos:[36.3640,127.3760]}
+];
+const HOURLY = [['0시',96],['3시',71],['6시',118],['9시',221],['12시',236],['15시',248],['18시',301],['21시',221]];
+const TYPES = [['교통사고',344],['낙상·외상',318],['뇌졸중 의심',216],['심장 응급',188],['기타',446]];
+const CASES = [
+  ['13:42','교차로 추돌 · 30대','Pre-KTAS 2 · 복부 통증','A병원 · 19분'],
+  ['12:58','공사장 추락 · 50대','Pre-KTAS 2 · 다리 골절 의심','A병원 · 21분'],
+  ['11:17','빙판길 낙상 · 70대','Pre-KTAS 3 · 고관절 통증','B병원 · 12분'],
+  ['09:36','말 어눌함 신고 · 60대','Pre-KTAS 2 · 뇌졸중 의심','A병원 · 16분'],
+  ['08:05','출근길 자전거 사고 · 20대','Pre-KTAS 4 · 손목 통증','C병원 · 18분']
+];
+const HERE = [36.3500,127.3850];
+const ROUTES = {
+  A: [HERE,[36.3500,127.4150],[36.3590,127.4150]],
+  B: [HERE,[36.3500,127.3960],[36.3545,127.3960]]
+};
+
 const firstN = n => INFO.map((_, i) => i < n);
 const fromScene = name => ({...SCENES[name], scene:name, view:'A', checks:firstN(SCENES[name].info)});
-let state = fromScene('normal'), voiceOn = false, spoken = '', replyTimer = null;
+let state = fromScene('normal'), spoken = '', replyTimer = null;
+let playing = false, voiceRun = 0, queue = [];   // voiceRun: 지난 음성의 신호를 무시하기 위한 번호
+let picked = null, map = null, lines = {}, pins = {};
+
+/* ── 출발 위치 ──
+   병원은 가상이므로, 위치를 바꾸면 가상 병원들을 그 주변으로 함께 옮김 (점수 계산 방식은 그대로) */
+const ASAN = [37.5267,127.1083];   // 서울아산병원 부근. 발표장 체험용 출발점
+let origin = null, hereMarker = null, fitMap = null, locRun = 0;
+const shift = p => origin ? [p[0] + origin[0] - HERE[0], p[1] + origin[1] - HERE[1]] : p;
+
+/* 위도·경도 두 점 사이의 직선거리(km) */
+function distance(a, b){
+  const rad = Math.PI / 180;
+  const x = (b[1] - a[1]) * rad * Math.cos((a[0] + b[0]) / 2 * rad), y = (b[0] - a[0]) * rad;
+  return Math.hypot(x, y) * 6371;
+}
+
+function setOrigin(pos, label, message, button){
+  origin = pos;
+  const km = id => distance(shift(HERE), shift(HOSPITALS.find(h => h.id === id).pos)).toFixed(1);
+  $('locStatus').textContent = message;
+  $('where').textContent = `출발: ${label} · A병원 직선 ${km('A')}km · B병원 ${km('B')}km (가상 병원)`;
+  $('mapMe').textContent = label;
+  for (const id of ['locate','demoLoc']) $(id).setAttribute('aria-pressed', id === button);
+  moveMap();
+}
+
+function moveMap(){
+  if (!map) return;
+  hereMarker.setLatLng(shift(HERE));
+  for (const h of HOSPITALS) pins[h.id].setLatLng(shift(h.pos));
+  for (const id of ['A','B']) lines[id].setLatLngs(ROUTES[id].map(shift));
+  if ($('mapbox').offsetWidth) fitMap();
+}
+
+function useMyLocation(){
+  const run = ++locRun;
+  const fail = why => { if (run === locRun) $('locStatus').textContent = `${why} 옆의 '가상 위치' 버튼으로 체험해 보세요.`; };
+  if (!navigator.geolocation) return fail('이 브라우저는 위치 기능이 없어요.');
+  $('locStatus').textContent = '위치를 확인하는 중이에요…';
+  navigator.geolocation.getCurrentPosition(
+    p => { if (run === locRun) setOrigin([p.coords.latitude, p.coords.longitude], '내 위치',
+      `내 위치를 확인했어요. (오차 약 ${Math.round(p.coords.accuracy)}m)`, 'locate'); },
+    e => fail(e.code === 1 ? '위치 권한이 거절됐어요.' : '위치를 잡지 못했어요.'),
+    {enableHighAccuracy:true, timeout:8000, maximumAge:60000});
+  /* 권한 창에 답하지 않으면 오류 신호가 오지 않으므로 따로 안내 */
+  setTimeout(() => { if (run === locRun && $('locStatus').textContent.startsWith('위치를 확인하는 중')) $('locStatus').textContent = "아직 위치가 잡히지 않았어요. 옆의 '가상 위치' 버튼으로 바로 체험할 수 있어요."; }, 9000);
+}
 
 /* 병원 한 곳의 점수. B병원은 A병원보다 10분 가깝다고 가정 */
 function evaluate(id){
@@ -334,6 +514,99 @@ function plan(cur, alt){
     ['상황실에 지원 요청', '두 병원 모두 조건이 어려움'], ['환자 상태 다시 확인', '호흡, 의식, 출혈 살피기'], handover]};
 }
 
+/* 지도에서 고른 병원의 정보를 보여줌 */
+function showDetail(){
+  const id = picked || state.view;
+  const h = HOSPITALS.find(x => x.id === id);
+  let now = '점수 비교 대상이 아닌 참고 병원';
+  if (id === 'A' || id === 'B'){
+    const r = evaluate(id);
+    now = `지금 ${r.score}점 · 도착 ${r.eta}분 · ${RESP[r.resp][0]}`;
+  }
+  $('detail').innerHTML = `<strong>${h.id}병원</strong> · ${h.type}<br>응급 병상 ${h.beds} · CT ${h.ct}대 · MRI ${h.mri}대<br>혈관시술 ${h.angio} · 외상팀 ${h.trauma}<br>${now}`;
+  document.querySelectorAll('#rank button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === id));
+  for (const key in pins) pins[key].getElement().firstChild.classList.toggle('sel', key === id);
+}
+
+function choose(id){
+  if (id === 'A' || id === 'B'){
+    picked = null;
+    if (state.view !== id){ state.view = id; $('say').textContent = ''; spoken = ''; }
+    render();
+  } else {
+    picked = id;
+    showDetail();
+  }
+}
+
+function drawStats(){
+  const sum = key => HOSPITALS.reduce((s, h) => s + h[key], 0);
+  const all = sum('transfers');
+  $('sumAll').textContent = all.toLocaleString() + '건';
+  $('sumCrash').textContent = sum('crash') + '건';
+  $('avgTime').textContent = Math.round(HOSPITALS.reduce((s, h) => s + h.minutes * h.transfers, 0) / all) + '분';
+  const top = Math.max(...HOSPITALS.map(h => h.transfers));
+  $('rank').innerHTML = HOSPITALS.map(h => `<button type="button" data-h="${h.id}"><span>${h.id}병원</span><span class="track"><span class="fill" style="width:${h.transfers / top * 100}%"></span></span><span>${h.transfers}건</span></button>`).join('');
+  const peak = Math.max(...HOURLY.map(x => x[1]));
+  $('hours').innerHTML = HOURLY.map(([t, v]) => `<div class="${v === peak ? 'peak' : ''}"><span>${v}</span><i style="height:${Math.round(v / peak * 140)}px"></i><span>${t}</span></div>`).join('');
+  const most = Math.max(...TYPES.map(x => x[1]));
+  $('types').innerHTML = TYPES.map(([t, v]) => `<div><span>${t}</span><span class="track"><span class="fill" style="width:${v / most * 100}%"></span></span><span>${v}건 · ${Math.round(v / all * 100)}%</span></div>`).join('');
+  $('cases').innerHTML = CASES.map(([time, title, note, to]) => `<li><time>${time}</time><div>${title}<small>${note}</small></div><b>${to}</b></li>`).join('');
+  document.querySelectorAll('[data-h]').forEach(e => {
+    e.addEventListener('click', () => choose(e.dataset.h));
+    if (e.tagName !== 'BUTTON') e.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' '){ k.preventDefault(); choose(e.dataset.h); } });
+  });
+}
+
+/* 실제 지도(OpenStreetMap, 가입·열쇠 없음). 지도 서버가 파일 직접 열기를 거절하므로 웹 주소에서만 불러옴 */
+function initMap(){
+  if (!window.L) return;
+  /* 휴대폰에서는 손가락으로 지도를 밀어도 화면이 스크롤되게 끌기를 끔 (누르기·두 손가락 확대는 가능) */
+  map = L.map('realmap', {scrollWheelZoom:false, dragging:!L.Browser.mobile});
+  const fit = () => map.fitBounds(L.latLngBounds([HERE, ...HOSPITALS.map(h => h.pos)].map(shift)), {padding:[24, 24]});
+  fitMap = fit;
+  fit();
+  let loaded = 0;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:18, referrerPolicy:'strict-origin-when-cross-origin',
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
+  }).on('tileload', () => {
+    if (loaded++) return;
+    $('mapbox').classList.add('live');
+    $('mapnote').textContent = '지도 배경만 실제입니다. 병원·위치는 가상이며 선은 도로 안내가 아닌 개략 경로입니다.';
+  }).addTo(map);
+  for (const id of ['A','B']) lines[id] = L.polyline(ROUTES[id]).addTo(map);
+  const icon = (text, cls) => L.divIcon({className:'', html:`<div class="pin ${cls}">${text}</div>`, iconSize:[30, 30]});
+  hereMarker = L.marker(HERE, {icon:icon('+', 'me'), title:'구급차'}).addTo(map);
+  for (const h of HOSPITALS) pins[h.id] = L.marker(h.pos, {icon:icon(h.id, ''), title:h.id + '병원'}).on('click', () => choose(h.id)).addTo(map);
+  /* 탭이 숨겨졌다 보이거나 창 크기가 바뀌면 지도 크기를 다시 맞춤 */
+  new ResizeObserver(() => {
+    if (!$('mapbox').offsetWidth) return;
+    map.invalidateSize();
+    fit();
+  }).observe($('mapbox'));
+  moveMap();   // 지도가 뜨기 전에 위치를 골랐다면 반영
+  render();
+}
+
+function paintMap(cur, list){
+  const color = getComputedStyle(document.body).getPropertyValue('--level').trim();
+  for (const h of list){
+    const on = h.id === cur.id, route = $('route' + h.id);
+    route.setAttribute('stroke', on ? color : '#7d8ca2');
+    route.setAttribute('stroke-width', on ? 7 : 4);
+    route.setAttribute('stroke-dasharray', on ? '' : '2 11');
+    $('pin' + h.id).setAttribute('fill', on ? color : '#7d8ca2');
+    $('map' + h.id).textContent = `${h.name} ${h.eta}분`;
+    if (map){
+      lines[h.id].setStyle({color:on ? color : '#5f708a', weight:on ? 7 : 4, dashArray:on ? null : '2 11'});
+      if (on) lines[h.id].bringToFront();
+      pins[h.id].getElement().firstChild.classList.toggle('pick', on);
+    }
+  }
+  $('jam').style.opacity = Math.max(0, (state.traffic - 30) / 70);
+}
+
 function render(){
   const A = evaluate('A'), B = evaluate('B');
   const cur = state.view === 'A' ? A : B, alt = state.view === 'A' ? B : A;
@@ -361,54 +634,86 @@ function render(){
     : '네 가지 판단 요소가 모두 충족됐습니다.';
 
   $('sev').value = state.sev; $('traffic').value = state.traffic;
-  $('equip').value = state['equip' + cur.id]; $('info').value = count;
+  $('equip').value = state['equip' + cur.id]; $('hour').value = state.hour;
+  $('o-hour').textContent = `${state.hour}시`;
+  $('clock').textContent = `${String(state.hour).padStart(2, '0')}:05`;
+  document.querySelectorAll('#hours div').forEach((bar, i) => bar.classList.toggle('now', i === Math.floor(state.hour / 3)));
   $('o-sev').textContent = `${state.sev}단계 (목표 ${TARGET[state.sev]}분)`;
   $('o-traffic').textContent = `${state.traffic}%`;
   $('o-equip').textContent = EQUIP[cur.equip][0];
-  $('o-info').textContent = `${count}개`;
-  document.querySelector('label[for=equip]').firstChild.textContent = `${cur.name} 검사·처치 준비 `;
+  $('equipName').textContent = `${cur.name} 검사·처치 준비`;
   $('respLabel').textContent = `${cur.name} 응답`;
   document.querySelectorAll('[data-resp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.resp === cur.resp));
   document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === state.scene));
 
-  $('basisTitle').textContent = `${cur.name} 점수 근거`;
+  $('basisTitle').textContent = `${cur.name} · 움직이면 바로 계산`;
+  $('aiScore').textContent = cur.score;
+  $('aiState').textContent = `/ 100점 · ${LEVEL[cur.level]}`;
   $('sum').textContent = `${cur.parts.map(p => p.got).join(' + ')} = ${cur.raw}점` + (cur.capped ? ' → 49점' : '');
   $('factors').innerHTML = cur.parts.map(p =>
-    `<div class="factor"><div class="t"><span>${p.name}</span><b>${p.got} / ${p.max}</b></div><div class="track"><div class="fill" style="width:${p.got / p.max * 100}%"></div></div><span class="sub">${p.why}</span></div>`).join('');
+    `<div class="factor"><div class="t"><span>${p.name}<em>중요도 ${p.max}%</em></span><b>${p.got} / ${p.max}</b></div><div class="track"><div class="fill" style="width:${p.got / p.max * 100}%"></div></div><span class="sub">${p.why}</span></div>`).join('');
   $('cap').hidden = !cur.capped;
 
   $('compare').innerHTML = [A, B].map(h =>
     `<div class="h ${h.id === cur.id ? 'on' : ''}"><div class="t"><div><b>${h.name}</b>${h.id === cur.id ? '<span class="tag">보는 중</span>' : ''}</div><span class="num ${h.level}">${h.score}<small style="font-size:14px">점</small></span></div>
      <dl><div><dt>도착</dt><dd>${h.eta}분</dd></div><div><dt>검사·처치</dt><dd>${EQUIP[h.equip][0]}</dd></div><div><dt>응답</dt><dd>${RESP[h.resp][0]}</dd></div></dl></div>`).join('');
 
-  /* 지도 */
-  const color = getComputedStyle(document.body).getPropertyValue('--level').trim();
-  for (const h of [A, B]){
-    const on = h.id === cur.id, route = $('route' + h.id);
-    route.setAttribute('stroke', on ? color : '#7d8ca2');
-    route.setAttribute('stroke-width', on ? 7 : 4);
-    route.setAttribute('stroke-dasharray', on ? '' : '2 11');
-    $('pin' + h.id).setAttribute('fill', on ? color : '#7d8ca2');
-    $('map' + h.id).textContent = `${h.name} ${h.eta}분`;
-  }
-  $('jam').style.opacity = Math.max(0, (state.traffic - 30) / 70);
+  paintMap(cur, [A, B]);
+  showDetail();
 
-  if (voiceOn){
-    const text = `${LEVEL[cur.level]}. ${cur.name} ${cur.score}점. ${acts[0][0]}.`;
-    if (text !== spoken) speak(text);
-  }
+  /* 읽는 도중 점수나 안내가 바뀌면, 지난 내용을 계속 읽지 않고 멈춤 */
+  if (playing && guideLines().join(' ') !== spoken){ hush(); $('say').textContent = ''; }
 }
 
-function speak(text){
+/* ── 음성 안내: 지금 화면에 보이는 점수와 행동 3가지를 읽음 ── */
+function guideLines(){
+  const order = ['첫째', '둘째', '셋째'];
+  return [
+    `${$('pill').textContent} 상황입니다.`,
+    `${$('hosp').textContent}, ${$('score').textContent}점입니다.`,
+    `${$('verdict').textContent}.`,
+    ...[...document.querySelectorAll('#actions li')].map((li, i) =>
+      `${order[i]}, ${li.querySelector('strong').textContent}. ${li.querySelector('small').textContent.replace(/ · /g, ', ')}.`)
+  ];
+}
+
+function setPlaying(on){
+  playing = on;
+  $('voice').textContent = on ? '멈추기' : '음성으로 안내 듣기';
+  $('voice').setAttribute('aria-pressed', on);
+}
+
+function hush(){
+  voiceRun++;
+  setPlaying(false);
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+
+function speak(){
+  hush();
+  const run = voiceRun, lines = guideLines(), text = lines.join(' ');
   spoken = text;
-  $('say').textContent = '음성 안내: ' + text;
+  $('say').textContent = text;
+  const fail = why => { if (run === voiceRun){ hush(); $('say').textContent = text + why; } };
   try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/A병원/g, '에이병원').replace(/B병원/g, '비병원'));
-    u.lang = 'ko-KR';
-    u.onerror = e => { if (!['interrupted','canceled'].includes(e.error)) $('say').textContent = text + ' (소리를 낼 수 없어 글로 보여드려요)'; };
-    speechSynthesis.speak(u);
-  }catch(e){ $('say').textContent = text + ' (이 브라우저는 음성을 지원하지 않아요)'; }
+    const voice = speechSynthesis.getVoices().find(v => v.lang.startsWith('ko'));
+    let started = false;
+    queue = lines.map((line, i) => {
+      /* 'A병원'은 '에이병원'으로 바꿔 또박또박 읽게 함 */
+      const u = new SpeechSynthesisUtterance(line.replace(/A병원/g, '에이병원').replace(/B병원/g, '비병원'));
+      u.lang = 'ko-KR';
+      u.rate = 0.9;
+      if (voice) u.voice = voice;
+      u.onstart = () => { started = true; };
+      u.onerror = () => fail(' (소리를 낼 수 없어 글로 보여드려요)');
+      if (i === lines.length - 1) u.onend = () => { if (run === voiceRun) setPlaying(false); };
+      return u;
+    });
+    setPlaying(true);
+    queue.forEach(u => speechSynthesis.speak(u));
+    /* 오류 신호 없이 소리가 시작되지 않는 브라우저를 위한 안내 */
+    setTimeout(() => { if (!started) fail(' (음성이 시작되지 않았어요. 위 글을 읽어 주세요)'); }, 4000);
+  }catch(e){ fail(' (이 브라우저는 음성을 지원하지 않아요)'); }
 }
 
 /* 값을 직접 바꾸면 대표 상황 선택은 해제 */
@@ -419,10 +724,10 @@ INFO.forEach((_, i) => $('chk' + i).onchange = e => { const c = [...state.checks
 $('sev').oninput = e => change({sev:+e.target.value});
 $('traffic').oninput = e => change({traffic:+e.target.value});
 $('equip').oninput = e => change({['equip' + state.view]:+e.target.value});
-$('info').oninput = e => change({checks:firstN(+e.target.value)});
+$('hour').oninput = e => change({hour:+e.target.value, traffic:TRAFFIC[+e.target.value]});
 document.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => change({['resp' + state.view]:b.dataset.resp}));
-document.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => { clearTimeout(replyTimer); $('say').textContent = ''; spoken = ''; state = fromScene(b.dataset.scene); render(); });
-$('other').onclick = () => { $('say').textContent = ''; spoken = ''; state.view = state.view === 'A' ? 'B' : 'A'; render(); };
+document.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => { clearTimeout(replyTimer); $('say').textContent = ''; spoken = ''; picked = null; state = fromScene(b.dataset.scene); render(); });
+$('other').onclick = () => { $('say').textContent = ''; spoken = ''; picked = null; state.view = state.view === 'A' ? 'B' : 'A'; render(); };
 $('request').onclick = () => {
   const key = 'resp' + state.view;
   if (state[key] === 'ok') return;
@@ -441,22 +746,28 @@ $('request').onclick = () => {
     change({[key]:'ok'});
   }, 2000);
 };
-$('voice').onclick = () => {
-  voiceOn = !voiceOn; spoken = '';
-  $('voice').setAttribute('aria-pressed', voiceOn);
-  $('voice').textContent = voiceOn ? '음성 안내 끄기' : '음성 안내 켜기';
-  if (!voiceOn){ try{ speechSynthesis.cancel(); }catch(e){} $('say').textContent = ''; }
-  render();
-};
+$('voice').onclick = () => { if (playing){ hush(); $('say').textContent = ''; } else speak(); };
+addEventListener('pagehide', hush);
+$('locate').onclick = useMyLocation;
+$('demoLoc').onclick = () => { locRun++; setOrigin(ASAN, '가상 위치', '가상 위치(서울 아산병원 부근)에서 체험 중이에요.', 'demoLoc'); };
 document.querySelectorAll('[data-tab][role=tab]').forEach(t => t.onclick = () => {
   document.body.dataset.tab = t.dataset.tab;
   document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));
   scrollTo(0, 0);
 });
 
-const start = d => { if (d && d.state && d.state.checks) state = d.state; render(); };
+drawStats();
+const start = d => { if (d && d.state && d.state.checks) state = {...state, ...d.state}; render(); };
 window.claude?.hot?.snapshot(() => ({state}));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+/* 지도 도구는 화면을 먼저 그린 뒤에 불러옴. 늦거나 막혀도 점수와 약식 지도는 바로 보임 */
+if (/^https?:$/.test(location.protocol)){
+  const script = document.createElement('script');
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+  script.onload = () => { try{ initMap(); }catch(e){ map = null; $('mapbox').classList.remove('live'); } };
+  document.body.appendChild(script);
+}
 </script>
 </body>
 </html>
