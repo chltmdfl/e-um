@@ -623,6 +623,10 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
 /* 범위 안의 다른 병원 */
 #medicMap .e-pin.dot{min-width:12px;width:12px;height:12px;margin:10px;border-width:2px;box-shadow:0 1px 4px rgba(6,59,44,.5);pointer-events:auto;cursor:pointer;position:relative}
 #medicMap .e-pin.dot::before{content:'';position:absolute;inset:-7px;border-radius:99px}
+/* 표시를 감싼 투명한 칸이 옆의 점을 가리지 않게 */
+#medicMap .e-real div:has(>.e-pin),#medicMap .e-real div:has(>div>.e-pin){pointer-events:none!important}
+#medicMap .e-real .e-pin{pointer-events:auto}
+@media (hover:hover){#medicMap .e-pin.dot::before{inset:-3px}}
 #medicMap .e-pin.dot:hover{background:var(--c-green)!important}
 .e-tip{position:absolute;z-index:10000;pointer-events:none;max-width:200px;width:max-content;display:grid;gap:2px;padding:8px 12px;border-radius:12px;border:2px solid var(--c-green);background:var(--c-white);color:var(--c-deep);font-size:12px;line-height:1.4;text-align:center;word-break:keep-all;box-shadow:0 4px 14px rgba(6,59,44,.35)}
 .e-tip b{font-size:13px}.e-tip[hidden]{display:none}
