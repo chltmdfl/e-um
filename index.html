@@ -339,6 +339,8 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 .e-circle strong,.e-circle span{color:var(--c)}
 .e-circle strong{font-size:clamp(13px,11cqi,25px);line-height:1.3;margin-bottom:4px}
 .e-circle span{font-size:clamp(13px,12cqi,25px);line-height:1.45}
+.e-circle em{font-style:normal;font-size:.72em;font-weight:700}
+#rankNote{margin-top:10px}
 .e-circle small{font-size:clamp(12px,8cqi,17px);line-height:1.4;margin-top:4px}
 .sev-high{border:3px solid #ff6b72!important}
 .sev-mid{border:3px solid #f2bd57!important}
@@ -349,16 +351,12 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 .e-ask{border:2px solid #5d79a8;background:#111d31;border-radius:12px;min-height:46px;font-weight:700;margin-top:auto}
 .e-askbox{display:grid;gap:8px;background:#111d31;border-radius:12px;padding:12px;font-size:14px}
 .e-askbox[hidden]{display:none}
-.e-dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
-.e-bedlist{list-style:none;display:grid;gap:10px}
-.e-bedlist li{display:flex;gap:10px;align-items:center}
-.e-bedlist i{font-style:normal;font-weight:700;font-size:24px;color:#6b9cf5;background:none;width:auto;height:auto;min-width:16px;display:block;margin:0;padding:0}
-.e-bedlist li i{background:none!important;color:#6b9cf5!important}
-.e-bedlist b{width:48px;height:48px;border-radius:50%;border:3px solid var(--c);display:grid;place-items:center;font-size:17px}
+.e-dial{display:grid}
 .e-pad{display:grid;gap:10px;min-width:0}
 .e-dialbtn{border:0;background:#1f8a63;border-radius:12px;min-height:46px;font-weight:700;letter-spacing:.14em}
 .e-dialbtn:disabled{background:#2b3b57;cursor:default}
 .e-circle.off{opacity:.45}
+.e-phone .e-send{width:100%;margin-top:12px;min-height:56px;border-radius:18px;font-size:17px}.e-phone .e-send:disabled{background:#2b3b57;border:2px solid #4a6190;cursor:default}
 .e-screen{background:#0b1322;border:1px solid #2b3b57;border-radius:12px;padding:12px;text-align:center;font-weight:700;min-height:74px;display:grid;place-content:center}
 .e-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:260px;width:100%;margin:0 auto}
 .e-keys button{aspect-ratio:1;max-width:64px;width:100%;justify-self:center;border:3px solid transparent;background:none;border-radius:50%;font-size:20px;font-weight:700}
@@ -372,7 +370,14 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 .e-symptoms{font-size:16px}
 .e-erinfo button,.e-action{border:0;background:#3570dc;border-radius:12px;padding:11px 18px;font-weight:700;min-height:46px}
 .e-erinfo button{margin-top:auto}
-.e-erinfo button:disabled{background:#2b3b57;cursor:default}
+.e-decide{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+.e-decide + button{margin-top:0}
+.e-decide button{margin:0;min-height:56px;border-radius:18px;font-size:17px;border:3px solid transparent}
+.e-decide .yes{background:#1f8a63}.e-decide .no{background:#cf3a47}
+.e-decide button[aria-pressed=true]{border-color:#fff}
+.e-decide.picked button[aria-pressed=false]{opacity:.5}
+.e-erinfo > button:disabled{background:#2b3b57;cursor:default}
+.e-decide button:disabled{cursor:default}
 @media (max-width:899px){.e-erinfo{min-height:0}}
 .e-counts{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
 .e-count{width:230px;max-width:100%;border:3px solid #3f5680;background:#17233a;border-radius:56px;text-align:center;padding:14px}
@@ -384,7 +389,7 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 .e-list button .e-vline{font-size:12px;color:#a4b5cf;overflow-wrap:anywhere}
 .e-list button span{display:block;font-size:13.5px;color:#c4d2e8}
 .e-list button em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px;border-radius:99px;padding:1px 9px;background:#3b1d27;color:#ff9ba0}
-.e-list button em.ok{background:#12332d;color:#4fd1a0}
+.e-list button em.ok{background:#12332d;color:#4fd1a0}.e-list button em.no{background:#43202a;color:#ff9a9f}
 .e-list button[aria-pressed=true]{border-color:#6b9cf5;background:#1f3156}
 
 @media (max-width:899px){
@@ -474,22 +479,23 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
   <section class="e-card e-ranks">
     <div class="e-head"><h2>추천 병원 1·2·3순위</h2><div class="e-chips" id="sortChips" role="group" aria-label="순위 기준"></div></div>
     <div class="e-circles" id="circles"></div>
+    <p class="e-note" id="rankNote">실시간 병상수를 불러오는 중… · 이동·대기 시간은 가상</p>
   </section>
 
   <section class="e-card e-phone">
     <div class="e-head"><h2>유관병원 전화 연결</h2><span class="e-sub">번호 = 병원 순위</span></div>
     <p class="e-screen" id="callStatus" aria-live="polite">1·2·3 중 번호를 고르고 DIAL을 누르세요</p>
     <div class="e-dial">
-      <ol class="e-bedlist" id="bedList" aria-label="순위별 병상 수"></ol>
       <div class="e-pad">
         <button type="button" class="e-dialbtn" id="dial" disabled>DIAL</button>
         <div class="e-keys" id="keys"></div>
       </div>
     </div>
-    <p class="e-note">시연용 가상 통화입니다. 실제 병원으로 전화가 걸리지 않습니다.</p>
+    <p class="e-note">시연용 가상 통화·전송입니다. 실제 병원으로 전화하거나 정보를 보내지 않습니다.</p>
+    <button type="button" class="e-action e-send" id="sendInfo" disabled>환자 정보 보내기</button>
   </section>
   <section class="e-card e-api">
-    <div class="e-head"><h2><span class="e-dot" id="apiDot" aria-hidden="true"></span>실시간 응급실 병상 (공공데이터)</h2><span class="e-sub">국립중앙의료원 · 이 칸만 실제 데이터</span></div>
+    <div class="e-head"><h2><span class="e-dot" id="apiDot" aria-hidden="true"></span>실시간 응급실 병상 (공공데이터)</h2><span class="e-sub">국립중앙의료원 · 실제 데이터</span></div>
     <div class="e-form">
       <input type="password" id="apiKey" placeholder="공공데이터포털 서비스키 입력" aria-label="공공데이터포털 서비스키" autocomplete="off" spellcheck="false">
       <select id="apiRegion" aria-label="지역 선택"></select>
@@ -501,9 +507,9 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
     </div>
     <p id="apiStatus">서비스키를 입력하고 조회를 누르세요.</p>
     <ul class="e-apilist" id="apiList"></ul>
-    <p class="e-note">키는 파일이나 브라우저에 저장하지 않고 공공데이터포털에만 보냅니다. 새로고침하면 지워집니다. 이 칸이 화면에 보일 때만 새로 조회합니다. 병원이 입력한 시각이 바뀌어야 숫자가 달라집니다. 가용 병상이 0 이하이면 '과밀'로 표시합니다.</p>
+    <p class="e-note">키는 파일이나 브라우저에 저장하지 않고 공공데이터포털에만 보냅니다. 새로고침하면 지워집니다. 이 칸이나 추천 병원이 화면에 보일 때만 새로 조회합니다. 병원이 입력한 시각이 바뀌어야 숫자가 달라집니다. 가용 병상이 0 이하이면 '과밀'로 표시합니다.</p>
   </section>
-  <p class="e-foot">병원 이름은 화면 설계를 위한 예시입니다. 공공데이터 조회 칸을 뺀 이동·대기 시간, 병상 수, 진료 정보, 환자 정보는 모두 <b>가상</b>이며 실제 병원 상황이 아닙니다.</p>
+  <p class="e-foot">병원 이름은 화면 설계를 위한 예시입니다. 추천 병원의 병상수와 공공데이터 조회 칸만 실제 값이고, 이동·대기 시간, 진료 정보, 환자 정보는 모두 <b>가상</b>이며 실제 병원 상황이 아닙니다.</p>
 </div>
 
 <!-- ② 병원 응급실 화면 -->
@@ -1170,22 +1176,22 @@ if (/^https?:$/.test(location.protocol)){
 </script>
 
 <script>
-/* ── 스케치 화면(구급대 · 병원). 모든 수치는 가상 ── */
+/* ── 스케치 화면(구급대 · 병원). 추천 병원 병상 수(공공데이터)만 실제, 나머지 수치는 가상 ── */
 (() => {
 const el = id => document.getElementById(id);
 const COLORS = ['#35c48b', '#ff6b72', '#e8eef8'];
 const ME = [37.5150,127.1000];
 const OTHERS = [[37.5480,127.0720],[37.5630,127.0150]];   // 다른 구급차
 const HOSP = [
-  {id:'asan',  name:'서울아산병원',         move:9,  wait:30, beds:3,  depts:['신경과','신경외과','뇌졸중센터'], pos:[37.5267,127.1083]},
-  {id:'anam',  name:'고려대학교 안암병원', move:40, wait:20, beds:10, depts:['신경과','신경외과'],             pos:[37.5871,127.0265]},
-  {id:'snu',   name:'서울대학교병원',       move:50, wait:30, beds:8,  depts:['신경과','뇌졸중센터'],           pos:[37.5797,126.9990]}
+  {id:'asan',  name:'서울아산병원',         move:9,  wait:30, beds:undefined, hpid:'A1100009', depts:['신경과','신경외과','뇌졸중센터'], pos:[37.5267,127.1083]},
+  {id:'anam',  name:'고려대학교 안암병원', move:40, wait:20, beds:undefined, hpid:'A1100008', depts:['신경과','신경외과'],             pos:[37.5871,127.0265]},
+  {id:'snu',   name:'서울대학교병원',       move:50, wait:30, beds:undefined, hpid:'A1100017', depts:['신경과','뇌졸중센터'],           pos:[37.5797,126.9990]}
 ];
 const NEED = ['신경과','신경외과','뇌졸중센터'];
 const SORTS = {
   move:{label:'예상 도착(거리순)', cmp:(a, b) => a.move - b.move},
   wait:{label:'대기시간', cmp:(a, b) => a.wait - b.wait || a.move - b.move},
-  beds:{label:'병상수', cmp:(a, b) => b.beds - a.beds || a.move - b.move},
+  beds:{label:'병상수', cmp:(a, b) => (b.beds ?? -999) - (a.beds ?? -999) || a.move - b.move},
 };
 const RANGES = [[99,'전체'], [45,'45분 이내'], [15,'15분 이내']];
 const SYMPTOMS = ['고혈압','호흡불규칙','산소포화도 저하','언어장애','편마비'];
@@ -1193,6 +1199,8 @@ const match = h => h.depts.filter(d => NEED.includes(d)).length;
 
 let sort = 'move', range = 99, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null, pick = 0;
 let ranked = [];
+/* 병상 수(h.beds)는 공공데이터 실제 값. undefined = 아직 조회 전, null = 병원이 공개하지 않음 */
+const bedText = h => h.beds === undefined ? '조회 중' : h.beds === null ? '정보 없음' : h.beds + (h.beds <= 0 ? ' (과밀)' : '');
 
 /* ── 지도: 웹 주소에서는 실제 지도, 그 밖에는 좌표를 그대로 옮긴 그림 지도 ── */
 const maps = {};
@@ -1236,8 +1244,8 @@ const chips = (box, items, on, pick) => {
   el(box).querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.v));
 };
 
+let redrawMap = false;
 function medic(){
-  ranked = HOSP.filter(h => h.move <= range).sort(SORTS[sort].cmp);
   chips('rangeChips', RANGES, v => +v === range, v => { range = +v; reset(); });
   chips('sortChips', Object.entries(SORTS).map(([k, s]) => [k, s.label]), v => v === sort, v => { sort = v; reset(); });
   chips('symptoms', SYMPTOMS.map(s => [s, s]), v => symptoms.has(v), v => { symptoms.has(v) ? symptoms.delete(v) : symptoms.add(v); medic(); er(); });
@@ -1257,10 +1265,16 @@ function medic(){
     : stroke ? '<b>뇌졸중 가능성</b>증상 발생 시각과 반대쪽 팔·다리 힘을 다시 확인하세요'
     : '<b>고혈압 응급 · 호흡 문제 가능성</b>호흡과 산소포화도를 다시 확인하세요';
 
-  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds}</span><span>이동 ${h.move}분</span><span>대기 ${h.wait}분</span><small>${h.depts.join(' · ')}</small></div>`).join('')
+  renderRanks();
+}
+
+/* 추천 병원 카드와 전화 칸. 실시간 병상 수가 바뀌면 이 부분만 다시 그림 */
+function renderRanks(){
+  const before = ranked.map(h => h.id).join();
+  ranked = HOSP.filter(h => h.move <= range).sort(SORTS[sort].cmp);
+  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds > 0 ? h.beds : h.beds <= 0 && h.beds !== null ? `${h.beds} <em>과밀</em>` : `<em>${bedText(h)}</em>`}</span><span>이동 ${h.move}분</span><span>대기 ${h.wait}분</span><small>${h.depts.join(' · ')}</small></div>`).join('')
     || '<p class="e-sub">이 범위 안에는 병원이 없어요. 탐색 범위를 넓혀 주세요.</p>';
 
-  el('bedList').innerHTML = ranked.map((h, i) => `<li style="--c:${COLORS[i]}" aria-label="${i + 1}순위 ${h.name} 병상 ${h.beds}"><i>${i + 1}</i><b>${h.beds}</b></li>`).join('');
   el('keys').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => {
     const h = ranked[n - 1];
     return `<button type="button" ${h ? `data-rank="${n}" style="--c:${COLORS[n - 1]}" aria-pressed="${n === pick}" aria-label="${n}번 ${h.name} 선택"` : 'disabled'}>${n}</button>`;
@@ -1269,17 +1283,38 @@ function medic(){
     if (calling) return;
     pick = +b.dataset.rank;
     el('keys').querySelectorAll('[data-rank]').forEach(k => k.setAttribute('aria-pressed', k === b));
-    el('callStatus').textContent = `${ranked[pick - 1].name} 선택 · DIAL을 누르세요`;
-    el('dial').disabled = false;
+    el('callStatus').textContent = `${ranked[pick - 1].name} 선택 · DIAL을 누르거나 환자 정보를 보내세요`;
+    el('dial').disabled = el('sendInfo').disabled = false;
   });
   el('dial').disabled = !ranked[pick - 1];
+  el('sendInfo').disabled = calling || !ranked[pick - 1];
   el('dial').onclick = () => { if (ranked[pick - 1]) call(ranked[pick - 1]); };
 
+  if (before === ranked.map(h => h.id).join() && maps.medicMap?.points.length && !redrawMap) return;   // 순위가 그대로면 지도는 두기
+  redrawMap = false;
   drawMap('medicMap', [
     {pos:ME, color:'#3570dc', mark:'🚑', label:'우리 구급차', above:false},
     ...OTHERS.map((pos, i) => ({pos, color:'#6b7a92', mark:'🚑', label:`다른 구급차 ${i + 1}`})),
     ...ranked.map((h, i) => ({pos:h.pos, color:COLORS[i], ink:'#0e1726', mark:i + 1, label:h.name, above:h.id === 'asan'}))
   ]);
+}
+
+/* 공공데이터(서울) 조회 결과를 추천 병원에 반영. 순위가 바뀌어도 고른 병원은 유지 */
+function updateRanks(items){
+  let changed = false;
+  for (const h of HOSP){
+    const item = items.find(i => i.querySelector('hpid')?.textContent.trim() === h.hpid);
+    const raw = item?.querySelector('hvec')?.textContent.trim();
+    const beds = raw ? Number(raw) : null;
+    if (h.beds !== beds){ h.beds = beds; changed = true; }
+  }
+  el('rankNote').textContent = `병상수만 실시간 (국립중앙의료원) · ${new Date().toLocaleTimeString('ko-KR', {hour12:false})} 조회 · 이동·대기 시간은 가상`;
+  if (!changed) return;
+  const picked = ranked[pick - 1];
+  pick = 0;
+  const next = HOSP.filter(h => h.move <= range).sort(SORTS[sort].cmp);
+  if (picked) pick = next.indexOf(picked) + 1;
+  renderRanks();
 }
 
 function reset(){
@@ -1303,24 +1338,33 @@ el('askBox').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
       : `언어장애·편마비가 선택되지 않아 '주의'로 표시했어요. 혈압 190/110, 산소포화도 94%는 계속 확인이 필요해요.`,
     check: '증상이 시작된 시각(마지막으로 정상이던 시각), 혈당, 기도·호흡·산소포화도, 복용 중인 약(특히 피를 묽게 하는 약)을 확인하세요.',
     where: top
-      ? `지금 순위 기준으로는 ${top.name}이 1순위예요. 이동 ${top.move}분, 대기 ${top.wait}분, 병상 ${top.beds}개입니다. 전화로 수용 여부를 확인하세요.`
+      ? `지금 순위 기준으로는 ${top.name}이 1순위예요. 이동 ${top.move}분, 대기 ${top.wait}분, 실시간 병상 수는 ${bedText(top)}입니다. 전화로 수용 여부를 확인하세요.`
       : '지금 탐색 범위 안에는 병원이 없어요. 범위를 넓혀 주세요.'
   }[b.dataset.q];
 });
 
+/* 환자 정보를 병원 화면의 목록에 넣음 (이 화면 안에서만 움직이는 시연). 같은 병원에 다시 보내면 승인·배정 상태는 유지 */
+function deliver(h, message){
+  const old = chosen === h ? patients.find(p => p.fresh) : null;
+  chosen = h;
+  patients = patients.filter(p => !p.fresh);
+  patients.push({id:'new', fresh:true, title:'새 환자 (M/60대)', eta:h.move, info:'', ai:'', pos:ME, done:!!old?.done, answer:old?.answer === 'yes' ? 'yes' : ''});   // 거절한 병원에 다시 보내면 새로 답을 받음
+  selected = 'new';
+  el('callStatus').innerHTML = `${h.name} ${message}<br><button type="button" class="e-action" id="toEr">병원 화면에서 확인</button>`;
+  el('toEr').onclick = () => go('er');
+  er();
+}
+el('sendInfo').onclick = () => { if (!calling && ranked[pick - 1]) deliver(ranked[pick - 1], '환자 정보 전송 완료 (가상)'); };
+
 function call(h){
   if (calling) return;
   calling = true;
+  el('sendInfo').disabled = true;
   el('callStatus').textContent = `${h.name} 연결 중… (가상 통화)`;
   callTimer = setTimeout(() => {
     calling = false;
-    chosen = h;
-    patients = patients.filter(p => !p.fresh);
-    patients.push({id:'new', fresh:true, title:'새 환자 (M/60대)', eta:h.move, info:'언어장애, 편마비, 산소포화도 저하', ai:symptoms.has('언어장애') || symptoms.has('편마비') ? 'AI - 뇌졸중 의심' : '', pos:ME, done:false});
-    selected = 'new';
-    el('callStatus').innerHTML = `${h.name} 수락 (가상)<br><button type="button" class="e-action" id="toEr">병원 화면에서 확인</button>`;
-    el('toEr').onclick = () => go('er');
-    er();
+    el('sendInfo').disabled = !ranked[pick - 1];
+    deliver(h, '통화 연결 · 환자 정보 전달 (가상)');
   }, 1400);
 }
 
@@ -1364,9 +1408,9 @@ function er(){
   const list = [...patients].sort((a, b) => a.eta - b.eta);
   const cur = patients.find(p => p.id === selected) || list[0];
   el('erTitle').textContent = `${host.name} 응급실`;
-  el('inCount').textContent = patients.length;
+  el('inCount').textContent = patients.filter(p => p.answer !== 'no').length;   // 거절한 환자는 오지 않으므로 뺌
   el('bedCount').textContent = beds;
-  el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${p.eta}분 뒤 도착</b><span>${p.info}</span><span class="e-vline">${p.vitals.join('/')}</span>${p.ai ?`<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
+  el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${p.eta}분 뒤 도착</b><span>${p.info}</span><span class="e-vline">${p.vitals.join('/')}</span>${p.ai ?`<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.answer === 'yes' ? '<em class="ok">승인됨</em>' : p.answer === 'no' ? '<em class="no">거절됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
   el('erList').querySelectorAll('button').forEach(b => b.onclick = () => { selected = b.dataset.p === 'new' ? 'new' : +b.dataset.p; er(); });
   /* 지도 자리: 선택한 환자 정보. 구급대 화면에서 보낸 환자는 생체신호까지 표시 */
   const body = cur.fresh
@@ -1378,7 +1422,20 @@ function er(){
   panel.classList.toggle('sev-mid', cur.sev === 'mid');
   el('erDetail').innerHTML = `<div class="e-head"><h3>${cur.title}</h3><span class="e-level${cur.sev === 'mid' ? ' calm' : ''}">${cur.sev === 'high' ? '긴급' : '주의'}</span></div>
     <p class="e-sub">${host.name} · ${cur.eta}분 뒤 도착</p>${body}
-    <button type="button" id="assign" ${cur.done || !beds ? 'disabled' : ''}>${cur.done ? '병상 배정 완료' : beds ? '병상 배정하기' : '남은 병상 없음'}</button>`;
+    <div class="e-decide${cur.answer ? ' picked' : ''}" role="group" aria-label="환자 수용 여부">
+      <button type="button" class="yes" data-answer="yes" aria-pressed="${cur.answer === 'yes'}" ${cur.done ? 'disabled' : ''}>${cur.answer === 'yes' ? '승인됨' : '승인'}</button>
+      <button type="button" class="no" data-answer="no" aria-pressed="${cur.answer === 'no'}" ${cur.done ? 'disabled' : ''}>${cur.answer === 'no' ? '거절됨' : '거절'}</button>
+    </div>
+    <button type="button" id="assign" ${cur.done || !beds || cur.answer !== 'yes' ? 'disabled' : ''}>${cur.done ? '병상 배정 완료' : cur.answer === 'no' ? '거절한 환자입니다' : !beds ? '남은 병상 없음' : cur.answer === 'yes' ? '병상 배정하기' : '병상 배정하기 (승인 후 가능)'}</button>`;
+  /* 승인·거절: 병상을 배정하기 전까지는 바꿀 수 있음. 구급대가 보낸 환자면 구급대 화면에도 알림 */
+  el('erDetail').querySelectorAll('[data-answer]').forEach(b => b.onclick = () => {
+    cur.answer = b.dataset.answer;
+    if (cur.fresh && !calling) el('callStatus').textContent = cur.answer === 'yes'
+      ? `${host.name} 승인 (가상) · 이 병원으로 이송하세요`
+      : `${host.name} 거절 (가상) · 다른 번호를 골라 다시 보내세요`;
+    er();
+    el('erDetail').querySelector(`[data-answer=${cur.answer}]`).focus({preventScroll:true});
+  });
   el('assign').onclick = () => { cur.done = true; beds--; er(); };
 }
 
@@ -1426,6 +1483,22 @@ function hospitalRow(item){
   return li;
 }
 
+/* 추천 병원은 모두 서울이라, 다른 지역을 보고 있을 때는 서울을 따로 조회 */
+const SEOUL = '서울특별시';
+let seoulBusy = false, seoulAt = 0;
+let apiWait = 0;   // 연결에 실패하면 30초 쉬었다가 다시 시도 (서버가 과한 요청으로 보고 막는 것을 방지)
+async function loadSeoul(){
+  if (seoulBusy || Date.now() - seoulAt < 30000) return;   // 서버가 결과를 30초 동안 다시 쓰므로 그보다 자주 묻지 않음
+  seoulBusy = true;
+  seoulAt = Date.now();
+  try{
+    const res = await fetch(`${BEDS_SERVER}/api/beds?region=${encodeURIComponent(SEOUL)}`, {cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10000)});
+    const xml = new DOMParser().parseFromString(await res.text(), 'text/xml');
+    if (res.ok && xml.querySelector('resultCode')?.textContent.trim() === '00') updateRanks([...xml.querySelectorAll('item')]);
+  }catch(err){ /* 직전 값을 그대로 두고 다음 갱신 때 다시 시도 */ }
+  finally{ seoulBusy = false; }
+}
+
 async function loadBeds(){
   if (apiBusy) return;
   const key = useServer ? '' : el('apiKey').value.trim();
@@ -1434,6 +1507,7 @@ async function loadBeds(){
   const serviceKey = /%[0-9A-F]{2}/i.test(key) ? key : encodeURIComponent(key);
   apiBusy = true;
   const run = apiRun, region = el('apiRegion').value, status = el('apiStatus');
+  if (region !== SEOUL && useServer) loadSeoul();
   try{
     apiCalls++;
     const url = useServer
@@ -1442,6 +1516,7 @@ async function loadBeds(){
     const res = await fetch(url, {cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10000)});
     if (res.status === 502 || res.status === 504) throw new Error('retry');   // 잠깐의 연결 문제는 다음 갱신 때 다시 시도
     const xml = new DOMParser().parseFromString(await res.text(), 'text/xml');
+    apiWait = 0;
     if (run !== apiRun) return;
     const text = tag => xml.querySelector(tag)?.textContent.trim();
     if (!res.ok || text('resultCode') !== '00'){
@@ -1451,6 +1526,7 @@ async function loadBeds(){
       return;
     }
     const items = [...xml.querySelectorAll('item')];
+    if (region === SEOUL) updateRanks(items);
     const beds = i => Number(i.querySelector('hvec')?.textContent ?? -999);
     items.sort((a, b) => beds(b) - beds(a));
     const list = el('apiList'), top = list.scrollTop;
@@ -1461,7 +1537,8 @@ async function loadBeds(){
       ? `${region} ${items.length}곳 · 가용 병상 합계 ${free} · ${new Date().toLocaleTimeString('ko-KR', {hour12:false})} 조회 (이번 접속 ${apiCalls}회)`
       : `${region}의 조회 결과가 없습니다.`;
   }catch(err){
-    if (run === apiRun) status.textContent = '연결하지 못했습니다. 다음 갱신 때 다시 시도합니다.';
+    apiWait = 30;
+    if (run === apiRun) status.textContent = '연결하지 못했습니다. 30초 뒤에 다시 시도합니다.';
   }finally{
     apiBusy = false;
   }
@@ -1473,13 +1550,16 @@ async function tick(){
   if (!apiOn) return;
   if (apiSeen && !document.hidden) await loadBeds();
   clearTimeout(apiTimer);
-  if (apiOn) apiTimer = setTimeout(tick, el('apiEvery').value * 1000);
+  if (apiOn) apiTimer = setTimeout(tick, Math.max(el('apiEvery').value, apiWait) * 1000);
 }
 function setLive(on){
   apiOn = on;
   el('apiToggle').textContent = on ? '정지' : '다시 시작';
   el('apiDot').classList.toggle('on', on);
-  if (!on) clearTimeout(apiTimer);
+  if (!on){
+    clearTimeout(apiTimer);
+    el('rankNote').textContent = '갱신 멈춤 · ' + el('rankNote').textContent.replace('갱신 멈춤 · ', '');
+  }
 }
 el('apiToggle').onclick = () => { setLive(!apiOn); if (apiOn) tick(); };
 el('apiNow').onclick = () => { setLive(true); tick(); };
@@ -1491,16 +1571,20 @@ el('apiRegion').onchange = () => {
   el('apiStatus').textContent = '병상 정보를 불러오는 중…';
   (async () => { while (apiBusy) await new Promise(f => setTimeout(f, 100)); setLive(true); tick(); })();
 };
-new IntersectionObserver(([entry]) => {
+/* 공공데이터 칸이나 추천 병원 중 하나라도 보이면 갱신 */
+const inView = new Set();
+const watcher = new IntersectionObserver(entries => {
   const was = apiSeen;
-  apiSeen = entry.isIntersecting;
+  entries.forEach(e => e.isIntersecting ? inView.add(e.target) : inView.delete(e.target));
+  apiSeen = inView.size > 0;
   if (apiSeen && !was) tick();
-}).observe(document.querySelector('.e-api'));
+});
+['.e-api', '.e-ranks'].forEach(q => watcher.observe(document.querySelector(q)));
 setLive(true);
 
 medic();
 er();
-document.addEventListener('mapready', () => { medic(); er(); });
+document.addEventListener('mapready', () => { redrawMap = true; medic(); er(); });
 })();
 </script>
 </body>
