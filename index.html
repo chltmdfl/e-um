@@ -6,6 +6,7 @@
 <title>이음 E-UM 시연</title>
 <meta name="claude:search" content="이음(E-UM)은 응급환자를 어느 병원으로 옮길지 점수로 보여주는 학생 시연용 화면이다. 상단의 상황 버튼을 누르면 구급대원 앱, 지도, 점수표, 효과 비교 카드가 함께 바뀐다. 모든 병원과 수치는 가상이다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* 배치: 고정 상단 바 + 왼쪽 38% 스마트폰, 오른쪽 62% 상황판. 900px 미만은 탭 전환 */
 :root{
@@ -67,6 +68,7 @@ ol small{color:var(--muted);font-size:12px}
 .btn:active{transform:translateY(1px)}
 .say{font-size:13px;background:var(--brand-soft);border-radius:12px;padding:10px 12px;flex-shrink:0}
 .say:empty{display:none}
+.btn.primary.playing{background:var(--bad);border-color:var(--bad)}
 
 .board{display:grid;gap:18px;min-width:0}
 .board .box{padding:20px;border-radius:20px}
@@ -78,14 +80,13 @@ ol small{color:var(--muted);font-size:12px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .head h2{font-size:16px}
-svg{display:block;width:100%;height:auto;border-radius:12px}
 .factor{margin-bottom:14px}
 .factor>div:first-child{display:flex;justify-content:space-between;font-weight:600;font-size:13.5px;margin-bottom:5px}
 .factor em{font-style:normal;color:var(--muted);font-weight:500}
 .bar{display:grid;grid-template-columns:18px 1fr 70px;gap:8px;align-items:center;font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
 .track{height:9px;background:#edf1f6;border-radius:9px;overflow:hidden}
 .fill{height:100%;background:#8c9bb1;border-radius:9px;transition:width .6s}
-.bar.b .fill,.fill.ours{background:var(--brand)}
+.fill.ours{background:var(--brand)}
 .bar span:last-child{text-align:right;color:var(--muted)}
 .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 32px}
 .sliders label{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
@@ -111,7 +112,48 @@ input[type=range]{width:100%;accent-color:var(--brand);height:28px}
 .pop{animation:pop .5s both}
 @keyframes pop{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:none}}
 
+/* 지도: 높이를 고정하고, 실제 지도가 뜨기 전에는 직접 그린 지도를 보여줌 */
+.mapbox{position:relative;z-index:0;isolation:isolate;height:340px;border-radius:12px;overflow:hidden;background:#eaf0f6}
+.mapbox>svg{display:block;width:100%;height:100%}
+.mapbox>svg [data-h]{cursor:pointer}
+#realmap{position:absolute;inset:0;visibility:hidden}
+.mapbox.live #realmap{visibility:visible}
+.mapbox.live>svg{visibility:hidden}
+.pin{width:30px;height:30px;border-radius:50%;background:#6d7d95;color:#fff;border:3px solid #fff;display:grid;place-items:center;font:700 13px var(--font);box-shadow:0 3px 10px rgba(15,31,51,.35)}
+.pin.pick{background:var(--brand)}
+.pin.off{background:var(--bad)}
+.pin.me{background:var(--navy)}
+.detail{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.tiles div{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;color:var(--muted)}
+.tiles b{display:block;font-size:24px;color:var(--ink);line-height:1.3;font-variant-numeric:tabular-nums}
+.rank{display:grid;gap:6px}
+.rank button{display:grid;grid-template-columns:62px 1fr 54px;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:7px 8px;font-size:13px;font-weight:600}
+.rank button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
+.rank button span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.rank .track,.rank .fill{display:block}
+.rank button[aria-pressed=true] .fill{background:var(--brand)}
+.hours{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:190px}
+.hours div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--muted);min-width:0}
+.hours i{display:block;width:100%;background:#b5c2d6;border-radius:6px 6px 0 0}
+.hours .peak i{background:var(--brand)}
+.hours .peak{color:var(--ink);font-weight:700}
+
+/* 판단 결과(안심·주의·위험)에 따라 상황판 색이 함께 바뀜 */
+body{--level:var(--good)}
+body[data-level=warn]{--level:#d99200}
+body[data-level=bad]{--level:var(--bad)}
+.bar.pick .fill,.pin.pick,.rank button[aria-pressed=true] .fill,.hours .peak i{background:var(--level)}
+.board .box{border-top:3px solid var(--level)}
+.total{display:flex;align-items:baseline;gap:8px;color:var(--level);margin-bottom:8px}
+.total b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+.total span{font-weight:700}
+.weights{display:flex;gap:2px;margin-bottom:16px;font-size:11px;font-weight:700;color:#fff;text-align:center}
+.weights span{background:var(--navy);padding:4px 0;border-radius:6px;white-space:nowrap;overflow:hidden}
+
 @media (max-width:899px){
+  .tiles{grid-template-columns:1fr}
+  .mapbox{height:300px}
   header{padding:10px 16px}
   .logo{font-size:19px}
   .tagline,.badges span:not(.demo),.switch small{display:none}
@@ -184,7 +226,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:28px}
           <h2>지금 할 행동 3가지</h2>
           <ol id="actions"></ol>
         </div>
-        <button class="btn primary" id="speak">🔊 추천 이유 읽어주기</button>
+        <button class="btn primary" id="speak">🔊 음성으로 안내 듣기</button>
         <button class="btn" id="family">👪 보호자에게 쉬운 말로 안내</button>
         <button class="btn" id="notify">🏥 병원에 도착 예정 알리기</button>
         <p class="say" id="say" aria-live="polite"></p>
@@ -200,8 +242,9 @@ input[type=range]{width:100%;accent-color:var(--brand);height:28px}
 
     <div class="two">
       <div class="box">
-        <div class="head"><h2>도시 이송 지도</h2><span class="sub">파란 선이 추천 경로</span></div>
-        <svg viewBox="0 0 400 300" role="img" aria-label="구급차에서 A병원과 B병원까지의 가상 지도">
+        <div class="head"><h2>도시 이송 지도</h2><span class="sub">색 선이 추천 경로</span></div>
+        <div class="mapbox" id="mapbox">
+        <svg viewBox="0 0 400 300" role="group" aria-label="구급차와 가상 병원 5곳의 약식 지도">
           <rect width="400" height="300" fill="#eaf0f6"/>
           <path d="M-10 215C90 190 150 260 260 240S370 190 410 200" fill="none" stroke="#c5ddf3" stroke-width="26"/>
           <g stroke="#fff" stroke-width="11" fill="none"><path d="M0 80H400M0 165H400M75 0V300M205 0V300M320 0V300"/></g>
@@ -209,46 +252,167 @@ input[type=range]{width:100%;accent-color:var(--brand);height:28px}
           <path id="routeB" d="M75 165H320V80" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
           <g font-size="13" font-weight="700" text-anchor="middle" fill="#0f1f33">
             <circle cx="75" cy="165" r="15" fill="#0c1b30"/><text x="75" y="170" fill="#fff">🚑</text><text x="75" y="197">현재 위치</text>
-            <circle id="pinA" cx="205" cy="80" r="16"/><text x="205" y="85" fill="#fff">A</text><text id="mapA" x="205" y="52"></text>
-            <circle id="pinB" cx="320" cy="80" r="16"/><text x="320" y="85" fill="#fff">B</text><text id="mapB" x="320" y="52"></text>
+            <g data-h="A"><circle id="pinA" cx="205" cy="80" r="16"/><text x="205" y="85" fill="#fff">A</text><text id="mapA" x="205" y="52"></text></g>
+            <g data-h="B"><circle id="pinB" cx="320" cy="80" r="16"/><text x="320" y="85" fill="#fff">B</text><text id="mapB" x="320" y="52"></text></g>
+            <g data-h="C"><circle cx="140" cy="255" r="14" fill="#6d7d95"/><text x="140" y="260" fill="#fff">C</text></g>
+            <g data-h="D"><circle cx="355" cy="255" r="14" fill="#6d7d95"/><text x="355" y="260" fill="#fff">D</text></g>
+            <g data-h="E"><circle cx="40" cy="42" r="14" fill="#6d7d95"/><text x="40" y="47" fill="#fff">E</text></g>
           </g>
         </svg>
+        <div id="realmap" aria-label="실제 지도 위의 가상 병원 위치"></div>
+        </div>
+        <p class="detail" id="detail" aria-live="polite"></p>
+        <p class="note" id="mapnote" style="margin-top:6px">약식 지도입니다. 병원과 경로는 가상입니다.</p>
       </div>
       <div class="box">
-        <div class="head"><h2>전공 점수표</h2><span class="sub">A <b id="totA"></b> · B <b id="totB"></b></span></div>
+        <div class="head"><h2>AI 판단 점수표</h2><span class="sub">A <b id="totA"></b> · B <b id="totB"></b></span></div>
+        <div class="total"><b id="aiScore"></b><span id="aiLabel"></span></div>
+        <div class="weights" aria-label="판단 요소 중요도"><span style="flex:35">CT 35%</span><span style="flex:25">이동 25%</span><span style="flex:25">의료팀 25%</span><span style="flex:15">응급실 15%</span></div>
         <div id="factors"></div>
       </div>
     </div>
 
     <div class="box">
-      <div class="head"><h2>현장 상황 조절</h2><span class="sub">A병원의 조건을 바꿔 보세요 (B병원은 고정)</span></div>
+      <div class="head"><h2>현장 상황 조절</h2><span class="sub">움직이면 바로 다시 계산해요</span></div>
       <div class="sliders">
-        <div><label for="ct">CT 대기 <output id="o-ct"></output></label><input type="range" id="ct" min="0" max="40"></div>
-        <div><label for="move">이동 시간 <output id="o-move"></output></label><input type="range" id="move" min="0" max="40"></div>
-        <div><label for="team">의료팀 준비 <output id="o-team"></output></label><input type="range" id="team" min="0" max="40"></div>
-        <div><label for="load">응급실 혼잡도 <output id="o-load"></output></label><input type="range" id="load" min="0" max="100"></div>
+        <div><label for="hour">시간대 <output id="o-hour"></output></label><input type="range" id="hour" min="0" max="23"></div>
+        <div><label for="weather">날씨 <output id="o-weather"></output></label><input type="range" id="weather" min="0" max="2"></div>
+        <div><label for="load">A병원 응급실 혼잡도 <output id="o-load"></output></label><input type="range" id="load" min="0" max="100"></div>
+        <div><label for="ct">A병원 CT 대기 <output id="o-ct"></output></label><input type="range" id="ct" min="0" max="40"></div>
       </div>
+      <p class="detail" id="derived"></p>
       <label class="toggle"><input type="checkbox" id="down">A병원 CT 점검 중 (켜면 추천에서 제외)</label>
     </div>
 
     <div class="box">
       <div class="head"><h2>기존 앱 대비 공공 개선 효과</h2><span class="sub">지금 상황의 점수로 계산</span></div>
       <div class="two" id="compare"></div>
-      <p class="note" style="margin-top:12px">시연용 가정 계산이며 실제 측정 효과가 아닙니다. 일반 지도 앱은 거리가 가장 가까운 A병원을 안내한다고 가정했습니다. 치료 시작 시간은 이동 시간에 CT 대기와 의료팀 준비 중 긴 시간을 더했고, A병원 CT 점검 때는 B병원으로 다시 옮기는 12분과 B병원 대기 4분을 더했습니다.</p>
+      <p class="note" style="margin-top:12px">시연용 가정 계산이며 실제 측정 효과가 아닙니다. 일반 지도 앱은 거리가 가장 가까운 A병원을 안내한다고 가정했습니다. 치료 시작 시간은 이동 시간에 CT 대기와 의료팀 준비 중 긴 시간을 더했고, A병원 CT 점검 때는 B병원으로 다시 옮기는 시간과 B병원 대기 시간을 더했습니다.</p>
     </div>
 
-    <p class="note center">점수 비중은 방사선학 전공 관점의 가설이며 검증 전입니다. 이송 결정은 구급대원·상황실·의료진이 합니다.</p>
+    <div class="box">
+      <div class="head"><h2>가상 도시 '이음시' 이송 현황</h2><span class="sub">최근 1년 · 모두 가상 데이터</span></div>
+      <div class="tiles">
+        <div>상위 5개 병원 이송<b id="sumAll"></b></div>
+        <div>그중 뇌졸중 의심<b id="sumStroke"></b></div>
+        <div>평균 치료 시작 시간<b id="avgStart"></b></div>
+      </div>
+      <div class="two">
+        <div>
+          <div class="head"><h2>환자를 가장 많이 이송한 병원 5곳</h2></div>
+          <div class="rank" id="rank"></div>
+        </div>
+        <div>
+          <div class="head"><h2>시간대별 이송 건수</h2><span class="sub">18~21시가 가장 많음</span></div>
+          <div class="hours" id="hours"></div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:12px">이 현황은 배경 설명용이며 점수 계산에는 쓰지 않습니다. 현재 이송 후보는 A·B병원이고 C·D·E병원은 거리가 멀어 비교에서 뺐습니다.</p>
+    </div>
+
+    <p class="note center">점수는 정해진 규칙으로 계산하며, 비중은 방사선학 전공 관점의 가설로 검증 전입니다. 이송 결정은 구급대원·상황실·의료진이 합니다.</p>
   </section>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
-const presets = {
-  normal:  {ct:4,  move:8,  team:4,  load:30, down:false},
-  caution: {ct:16, move:16, team:12, load:70, down:false},
-  urgent:  {ct:4,  move:8,  team:4,  load:90, down:true}
+
+/* 가상 도시 데이터. transfers: 최근 1년 이송, stroke: 뇌졸중 의심, start: 평균 치료 시작(분) */
+const hospitals = [
+  {id:'A', type:'지역응급의료센터',   transfers:412, stroke:58, start:31, ct:2, team:'24시간',   pos:[36.3585,127.4010]},
+  {id:'B', type:'권역응급의료센터',   transfers:386, stroke:91, start:24, ct:3, team:'24시간',   pos:[36.3540,127.4190]},
+  {id:'C', type:'지역응급의료센터',   transfers:295, stroke:34, start:38, ct:1, team:'야간 호출', pos:[36.3370,127.3960]},
+  {id:'D', type:'지역응급의료센터',   transfers:241, stroke:27, start:41, ct:1, team:'야간 호출', pos:[36.3320,127.4250]},
+  {id:'E', type:'지역응급의료기관',   transfers:178, stroke:6,  start:52, ct:1, team:'주간만',   pos:[36.3650,127.3720]}
+];
+const hourly = [['0시',96],['3시',71],['6시',118],['9시',221],['12시',236],['15시',248],['18시',301],['21시',221]];
+const here = [36.3500,127.3850];
+const routes = {
+  A: [here,[36.3500,127.4010],[36.3585,127.4010]],
+  B: [here,[36.3500,127.4190],[36.3540,127.4190]]
 };
-const B = {ct:0, move:12, team:4, load:60, down:false};
+let selected = 'A', map = null, lines = {}, pins = {};
+
+function select(id){
+  selected = id;
+  const h = hospitals.find(x=>x.id===id);
+  const A = hospitalA(state), B = hospitalB(state);
+  const now = id==='A' ? (state.down ? '지금: CT 점검 중' : `지금: 이동 ${A.move}분, CT 대기 ${A.ct}분`)
+            : id==='B' ? `지금: 이동 ${B.move}분, CT 대기 ${B.ct}분` : '지금 이송 후보 아님';
+  $('detail').innerHTML = `<strong>${id}병원</strong> · ${h.type} · CT ${h.ct}대 · 뇌졸중팀 ${h.team}<br>${now} · 평균 치료 시작 ${h.start}분`;
+  document.querySelectorAll('#rank button').forEach(e=>e.setAttribute('aria-pressed', e.dataset.h===id));
+}
+
+function drawStats(){
+  const sum = k => hospitals.reduce((s,h)=>s+h[k],0);
+  const all = sum('transfers');
+  $('sumAll').textContent = all.toLocaleString() + '건';
+  $('sumStroke').textContent = sum('stroke') + '건';
+  $('avgStart').textContent = Math.round(hospitals.reduce((s,h)=>s+h.start*h.transfers,0)/all) + '분';
+  const top = Math.max(...hospitals.map(h=>h.transfers));
+  $('rank').innerHTML = hospitals.map(h=>`<button data-h="${h.id}"><span>${h.id}병원</span><span class="track"><span class="fill" style="width:${h.transfers/top*100}%"></span></span><span>${h.transfers}건</span></button>`).join('');
+  const peak = Math.max(...hourly.map(x=>x[1]));
+  $('hours').innerHTML = hourly.map(([t,v])=>`<div class="${v===peak?'peak':''}"><span>${v}</span><i style="height:${v/peak*140}px"></i><span>${t}</span></div>`).join('');
+  document.querySelectorAll('[data-h]').forEach(e=>e.addEventListener('click',()=>select(e.dataset.h)));
+}
+
+/* 실제 지도(OpenStreetMap)는 웹 주소로 열었을 때만 사용. 파일로 직접 열면 지도 서버가 거절할 수 있음 */
+function initMap(){
+  if (!window.L || !/^https?:$/.test(location.protocol)) return;
+  map = L.map('realmap', {scrollWheelZoom:false});
+  const bounds = L.latLngBounds([here, ...hospitals.map(h=>h.pos)]);
+  map.fitBounds(bounds, {padding:[24,24]});
+  let loaded = 0;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:18, referrerPolicy:'strict-origin-when-cross-origin',
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
+  }).on('tileload',()=>{
+    loaded++;
+    $('mapbox').classList.add('live');
+    $('mapnote').textContent = '지도 배경만 실제입니다. 병원·위치·경로는 가상이며 선은 도로 안내가 아닌 개략 표시입니다.';
+  }).on('tileerror',()=>{
+    if (loaded) return; /* 일부만 실패하면 실제 지도를 그대로 둠 */
+    $('mapbox').classList.remove('live');
+    $('mapnote').textContent = '실제 지도를 불러오지 못해 약식 지도를 보여드려요.';
+  }).addTo(map);
+  for (const id of ['A','B']) lines[id] = L.polyline(routes[id], {weight:6}).addTo(map);
+  const icon = (text,cls) => L.divIcon({className:'', html:`<div class="pin ${cls}">${text}</div>`, iconSize:[30,30]});
+  L.marker(here, {icon:icon('🚑','me'), title:'현재 위치'}).addTo(map);
+  for (const h of hospitals) pins[h.id] = L.marker(h.pos, {icon:icon(h.id,''), title:h.id+'병원'}).on('click',()=>select(h.id)).addTo(map);
+  /* 탭이 숨겨졌다 보이거나 창 크기가 바뀌면 지도 크기를 다시 맞춤 */
+  new ResizeObserver(()=>{
+    if (!$('mapbox').offsetWidth) return;
+    map.invalidateSize();
+    map.fitBounds(bounds, {padding:[24,24]});
+  }).observe($('mapbox'));
+}
+
+const levelColor = () => ({good:'#0b7a53', warn:'#d99200', bad:'#c22f37'})[document.body.dataset.level];
+
+function paintMap(pickA){
+  if (!map) return;
+  for (const id of ['A','B']){
+    const on = (id==='A') === pickA;
+    lines[id].setStyle({color: on?levelColor():'#7f8da3', dashArray: on?null:'2 12'});
+    if (on) lines[id].bringToFront();
+  }
+  for (const h of hospitals){
+    const el = pins[h.id].getElement().firstChild;
+    el.className = 'pin' + (h.id===(pickA?'A':'B') ? ' pick' : '') + (h.id==='A' && state.down ? ' off' : '');
+  }
+}
+const presets = {
+  normal:  {hour:14, weather:0, load:30, ct:4,  down:false},
+  caution: {hour:18, weather:1, load:70, ct:16, down:false},
+  urgent:  {hour:14, weather:0, load:90, ct:4,  down:true}
+};
+const weathers = [{name:'맑음', slow:1}, {name:'비', slow:1.25}, {name:'눈', slow:1.6}];
+/* 출퇴근 시간에는 길이 막히고, 저녁과 밤에는 A병원 의료팀 준비가 늦어진다고 가정 */
+const traffic = h => [7,8,18,19].includes(h) ? 1.6 : (h>=22 || h<7) ? 0.8 : 1;
+const teamWait = h => (h>=22 || h<7) ? 16 : h>=18 ? 12 : 4;
+const slow = s => traffic(s.hour) * weathers[s.weather].slow;
+const hospitalA = s => ({ct:s.ct, move:Math.round(8*slow(s)),  team:teamWait(s.hour), load:s.load, down:s.down});
+const hospitalB = s => ({ct:0,    move:Math.round(12*slow(s)), team:4,                load:60,     down:false});
 const factors = [
   {key:'ct',   name:'CT 즉시 촬영', w:35},
   {key:'move', name:'이동 시간',    w:25},
@@ -261,6 +425,7 @@ const tone = v => v>=75 ? '' : v>=50 ? 'warn' : 'bad';
 const colors = {'':'var(--good)', warn:'#e0a100', bad:'var(--bad)'};
 const startTime = h => h.move + Math.max(h.ct, h.team);
 
+const keys = ['hour','weather','load','ct'];
 let state = {...presets.normal}, scene = 'normal', speech = '', timer = null;
 
 function metric(title, usual, ours, unit, lowerIsBetter){
@@ -276,25 +441,46 @@ function metric(title, usual, ours, unit, lowerIsBetter){
 }
 
 function render(){
-  const a = total(state), b = total(B);
+  const A = hospitalA(state), B = hospitalB(state);
+  const a = total(A), b = total(B);
   const pickA = !state.down && a >= b;
   const name = pickA ? 'A병원' : 'B병원';
-  const h = pickA ? state : B, score = pickA ? a : b;
-  const t = tone(score);
+  const h = pickA ? A : B, score = pickA ? a : b;
+  /* 안심: 가까운 A병원 그대로 75점 이상 / 주의: 병원 변경 또는 75점 미만 / 위험: CT 점검 또는 50점 미만 */
+  const level = (state.down || score<50) ? 'bad' : (!pickA || score<75) ? 'warn' : 'good';
+  const label = {good:'안심', warn:'주의', bad:'위험'}[level];
+  document.body.dataset.level = level;
+  const color = levelColor();
 
   $('score').textContent = score;
   $('ring').style.setProperty('--p', score);
-  $('ring').style.setProperty('--c', colors[t]);
-  $('chip').textContent = state.down ? '긴급 · 변경 추천' : '추천';
-  $('chip').className = 'chip ' + (state.down ? 'bad' : t);
-  $('hosp').textContent = name;
+  $('ring').style.setProperty('--c', color);
+  $('chip').textContent = label;
+  $('chip').className = 'chip ' + (level==='good' ? '' : level);
+  $('hosp').textContent = name + ' 추천';
   $('eta').textContent = `이동 ${h.move}분 · CT 대기 ${h.ct}분`;
+  $('aiScore').textContent = score;
+  $('aiLabel').textContent = `/ 100점 · ${name} · ${label}`;
 
-  const acts = [
-    [`${name}으로 이동`, `예상 ${h.move}분, 파란 경로`],
-    ['상황실에 선택 이유 공유', state.down ? 'A병원 CT 점검 중' : `A ${a}점, B ${b}점`],
-    ['증상 시작 시각 확인', '보호자에게 마지막으로 정상이었던 때 묻기']
-  ];
+  const slippery = state.weather ? `, ${weathers[state.weather].name}길 주의` : '';
+  const reason = state.down ? 'A병원 CT 점검 중' : `A ${a}점, B ${b}점`;
+  const acts = {
+    good: [
+      [`${name}으로 이동`, `예상 ${h.move}분${slippery}`],
+      ['상황실에 선택 이유 공유', reason],
+      ['증상 시작 시각 확인', '마지막으로 정상이었던 때 묻기']
+    ],
+    warn: [
+      [pickA ? `${name}으로 서둘러 이동` : `${name}으로 목적지 변경`, `예상 ${h.move}분${slippery}`],
+      ['병원에 CT 준비 요청', reason],
+      ['환자 상태 다시 확인', '말, 얼굴, 팔 힘의 변화를 살피기']
+    ],
+    bad: [
+      [`${name}으로 즉시 이동`, `예상 ${h.move}분${slippery}`],
+      ['상황실·의료지도에 긴급 공유', reason],
+      ['뇌졸중팀 대기 요청', '도착 예정 시각을 함께 알리기']
+    ]
+  }[level];
   $('actions').innerHTML = acts.map((x,i)=>`<li><i>${i+1}</i><div><strong>${x[0]}</strong><small>${x[1]}</small></div></li>`).join('');
 
   let line, why;
@@ -310,49 +496,75 @@ function render(){
   }
   $('line').textContent = line;
   $('why').textContent = why;
-  $('verdict').className = 'box verdict ' + (state.down ? 'bad' : pickA ? t : 'warn');
-  speech = `${name}을 추천합니다. 이동 ${h.move}분, CT 대기 ${h.ct}분입니다.${state.down?' 에이병원은 CT 점검 중입니다.':''}`;
+  $('verdict').className = 'box verdict ' + (level==='good' ? '' : level);
+  speech = `${label} 상황입니다. ${name}을 추천합니다. 이동 ${h.move}분, CT 대기 ${h.ct}분입니다.${state.down?' 에이병원은 CT 점검 중입니다.':''}`;
 
   $('totA').textContent = a + '점' + (state.down ? ' (제외)' : '');
   $('totB').textContent = b + '점';
   $('factors').innerHTML = factors.map(f=>{
-    const bar = (label,x,cls) => {
+    const bar = (tag,x,on) => {
       const p = part(x,f.key), pts = Math.round(p*f.w/10)/10;
-      return `<div class="bar ${cls}"><span>${label}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><span>${pts}점</span></div>`;
+      return `<div class="bar ${on?'pick':''}"><span>${tag}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><span>${pts}점</span></div>`;
     };
-    return `<div class="factor"><div><span>${f.name}</span><em>${f.w}%</em></div>${bar('A',state,'a')}${bar('B',B,'b')}</div>`;
+    return `<div class="factor"><div><span>${f.name}</span><em>${f.w}%</em></div>${bar('A',A,pickA)}${bar('B',B,!pickA)}</div>`;
   }).join('');
 
-  const usualTime = state.down ? state.move + B.move + Math.max(B.ct, B.team) : startTime(state);
+  const usualTime = state.down ? A.move + B.move + Math.max(B.ct, B.team) : startTime(A);
   $('compare').innerHTML =
     metric('치료 시작까지 예상 시간', usualTime, startTime(h), '분', true) +
     metric('안내받은 병원의 준비 점수', a, score, '점', false);
 
-  $('routeA').setAttribute('stroke', pickA ? '#1456d9' : '#a9b6c8');
-  $('routeB').setAttribute('stroke', pickA ? '#a9b6c8' : '#1456d9');
+  $('routeA').setAttribute('stroke', pickA ? color : '#a9b6c8');
+  $('routeB').setAttribute('stroke', pickA ? '#a9b6c8' : color);
   $('routeA').setAttribute('stroke-dasharray', pickA ? '' : '2 12');
   $('routeB').setAttribute('stroke-dasharray', pickA ? '2 12' : '');
-  $('pinA').setAttribute('fill', state.down ? '#c22f37' : pickA ? '#1456d9' : '#6d7d95');
-  $('pinB').setAttribute('fill', pickA ? '#6d7d95' : '#1456d9');
-  $('mapA').textContent = state.down ? 'CT 점검 중' : `A병원 ${state.move}분`;
+  $('pinA').setAttribute('fill', state.down ? '#c22f37' : pickA ? color : '#6d7d95');
+  $('pinB').setAttribute('fill', pickA ? '#6d7d95' : color);
+  $('mapA').textContent = state.down ? 'CT 점검 중' : `A병원 ${A.move}분`;
   $('mapB').textContent = `B병원 ${B.move}분`;
+  paintMap(pickA);
+  select(pickA ? 'A' : 'B');
 
-  for (const k of ['ct','move','team','load']){
-    $(k).value = state[k];
-    $('o-'+k).textContent = state[k] + (k==='load' ? '%' : '분');
-  }
+  for (const k of keys) $(k).value = state[k];
+  $('o-hour').textContent = state.hour + '시';
+  $('o-weather').textContent = weathers[state.weather].name;
+  $('o-load').textContent = state.load + '%';
+  $('o-ct').textContent = state.down ? '점검 중' : state.ct + '분';
+  $('derived').textContent = `계산에 반영: 이동 A ${A.move}분 · B ${B.move}분, A병원 의료팀 준비 ${A.team}분`;
   $('ct').disabled = state.down;
   $('down').checked = state.down;
   press();
   $('say').textContent = '';
   $('notify').textContent = '🏥 병원에 도착 예정 알리기';
 }
-
 function press(){
   document.querySelectorAll('[data-s]').forEach(e=>e.setAttribute('aria-pressed', e.dataset.s===scene));
 }
 
-function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+/* 음성 안내: 읽는 동안 버튼이 '멈추기'로 바뀜. voiceRun은 지난 음성의 신호를 무시하기 위한 번호 */
+let voiceRun = 0, playing = false, queue = [], started = -1;
+
+function setPlaying(on){
+  playing = on;
+  $('speak').textContent = on ? '⏹ 멈추기' : '🔊 음성으로 안내 듣기';
+  $('speak').classList.toggle('playing', on);
+}
+
+function hush(){
+  voiceRun++;
+  setPlaying(false);
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+
+/* 지금 화면에 보이는 상태, 점수, 행동 3가지를 읽을 문장으로 만듦 */
+function guideLines(){
+  const order = ['첫째','둘째','셋째'];
+  return [
+    `${$('chip').textContent} 상황입니다.`,
+    `종합 점수는 ${$('score').textContent}점이고, ${$('hosp').textContent}입니다.`,
+    ...[...document.querySelectorAll('#actions li')].map((li,i)=>`${order[i]}, ${li.querySelector('strong').textContent}. ${li.querySelector('small').textContent}.`)
+  ].map(s=>s.replace(/A(?=병원| \d)/g,'에이').replace(/B(?=병원| \d)/g,'비'));
+}
 
 /* 1초 분석 화면 뒤에 모든 카드를 한꺼번에 바꾸고 차례로 나타나게 함 */
 function switchScene(next){
@@ -374,22 +586,36 @@ function switchScene(next){
   }, 1000);
 }
 
-function talk(text){
+/* 문장을 하나씩 천천히 읽음. isGuide이면 버튼을 '멈추기'로 바꿈 */
+function talk(lines, isGuide){
+  hush();
+  const run = voiceRun, text = lines.join(' ');
   $('say').textContent = text;
+  const fail = why => { if (run===voiceRun){ hush(); $('say').textContent = text + why; } };
   try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR';
-    u.onerror = e => { if (e.error!=='canceled' && e.error!=='interrupted') $('say').textContent = text + ' (음성을 재생할 수 없어 글로 보여드려요)'; };
-    speechSynthesis.speak(u);
-  }catch(e){ $('say').textContent = text + ' (이 브라우저는 음성을 지원하지 않아요)'; }
+    const voice = speechSynthesis.getVoices().find(v=>v.lang.startsWith('ko'));
+    queue = lines.map((line,i)=>{
+      const u = new SpeechSynthesisUtterance(line);
+      u.lang = 'ko-KR';
+      u.rate = 0.9;
+      if (voice) u.voice = voice;
+      u.onerror = () => fail(' (음성을 재생할 수 없어 글로 보여드려요)');
+      if (i===0) u.onstart = () => { started = run; };
+      if (i===lines.length-1) u.onend = () => { if (run===voiceRun) setPlaying(false); };
+      return u;
+    });
+    if (isGuide) setPlaying(true);
+    queue.forEach(u=>speechSynthesis.speak(u));
+    /* 오류 신호 없이 소리가 시작되지 않는 브라우저를 위한 안내 */
+    setTimeout(()=>{ if (started!==run) fail(' (음성이 시작되지 않았어요. 위 글을 읽어 주시거나 Safari·Chrome에서 다시 열어 주세요)'); }, 4000);
+  }catch(e){ fail(' (이 브라우저는 음성을 지원하지 않아요)'); }
 }
 
 document.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>switchScene(e.dataset.s));
-for (const k of ['ct','move','team','load']) $(k).oninput = e => {hush(); state[k]=+e.target.value; scene=''; render();};
+for (const k of keys) $(k).oninput = e => {hush(); state[k]=+e.target.value; scene=''; render();};
 $('down').onchange = e => {hush(); state.down=e.target.checked; scene=''; render();};
-$('speak').onclick = () => talk(speech);
-$('family').onclick = () => talk('보호자님, 지금 치료를 빨리 시작할 수 있는 병원으로 가고 있습니다. 마지막으로 평소와 같았던 시각을 알려 주세요.');
+$('speak').onclick = () => { if (playing){ hush(); $('say').textContent = ''; } else talk(guideLines(), true); };
+$('family').onclick = () => talk(['보호자님, 지금 치료를 빨리 시작할 수 있는 병원으로 가고 있습니다.', '마지막으로 평소와 같았던 시각을 알려 주세요.']);
 $('notify').onclick = () => { $('notify').textContent = '✓ 전달한 것으로 표시 (시연, 실제 전송 없음)'; };
 document.querySelectorAll('.tabs button').forEach(e=>e.onclick=()=>{
   document.body.dataset.tab = e.dataset.tab;
@@ -399,7 +625,15 @@ document.querySelectorAll('.tabs button').forEach(e=>e.onclick=()=>{
 
 new ResizeObserver(()=>document.documentElement.style.setProperty('--top', $('top').offsetHeight+'px')).observe($('top'));
 
-const start = d => { if (d && d.state){ state=d.state; scene=d.scene; } render(); };
+drawStats();
+
+/* 지도 도구는 화면을 먼저 그린 뒤에 불러옴. 늦거나 막혀도 점수와 약식 지도는 바로 보임 */
+const mapScript = document.createElement('script');
+mapScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+mapScript.onload = () => { try{ initMap(); render(); }catch(e){ map = null; $('mapbox').classList.remove('live'); } };
+document.body.appendChild(mapScript);
+
+const start = d => { if (d && d.state && d.state.hour !== undefined){ state=d.state; scene=d.scene; } render(); };
 window.claude?.hot?.snapshot(()=>({state,scene}));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
