@@ -10,9 +10,10 @@
 <style>
 /* 배치: 상단 바(상황 버튼) + 왼쪽 38% 스마트폰, 오른쪽 62% 상황판. 900px 미만은 탭 전환 */
 :root{
+  --c-deep:#063b2c; --c-green:#3ddc84; --c-white:#ffffff;
   color-scheme:light;
-  --bg:#edf1f5; --card:#fff; --ink:#101d2e; --muted:#5b6b80; --line:#dce3ec; --navy:#0b1a30;
-  --brand:#1257c9; --brand-soft:#e9f0fd;
+  --bg:#edf1f5; --card:#fff; --ink:#101d2e; --muted:#5b6b80; --line:#dce3ec; --navy:#053a4c;
+  --brand:#0061a3; --brand-soft:#e2f5f4;
   --good:#0a7a52; --good-soft:#e2f4ec; --warn:#925a00; --warn-soft:#fdf0d5; --bad:#bf2b34; --bad-soft:#fce8e9;
   --shadow:0 1px 2px rgba(16,29,46,.05),0 10px 28px rgba(16,29,46,.07);
   --font:"IBM Plex Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -30,14 +31,14 @@ h2{font-size:15px;font-weight:700}
 .sub{font-size:12.5px;color:var(--muted)}
 
 /* 상단 바 */
-.top{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff}
+.top{position:sticky;top:0;z-index:10;background:linear-gradient(100deg,#053a5c,#04414c 55%,#0b4a3c);color:#fff;border-bottom:3px solid;border-image:linear-gradient(90deg,#0061a3,#00a5d3,#24fbe4,#38de78,#efe995) 1}
 .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;max-width:1640px;margin:0 auto;padding:12px 28px;min-height:76px}
 .brand{display:flex;gap:12px;align-items:center}
-.mark{width:42px;height:42px;border-radius:12px;background:var(--brand);display:grid;place-items:center;flex-shrink:0}
+.mark{width:42px;height:42px;border-radius:12px;background:#1d2964;display:grid;place-items:center;flex-shrink:0}
 .brand b{display:block;font-size:20px;line-height:1.25}
-.brand span{display:block;font-size:12.5px;color:#aebfd8}
-.scenes{display:flex;gap:6px;background:#162a47;padding:5px;border-radius:14px}
-.scenes button{border:0;background:none;color:#d5e1f3;border-radius:10px;padding:9px 16px;font-weight:600;white-space:nowrap}
+.brand span{display:block;font-size:12.5px;color:#a9d2d3}
+.scenes{display:flex;gap:6px;background:#06303c;padding:5px;border-radius:14px}
+.scenes button{border:0;background:none;color:#d3eeee;border-radius:10px;padding:9px 16px;font-weight:600;white-space:nowrap}
 .scenes button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:var(--dot)}
 .scenes button[aria-pressed=true]{background:#fff;color:var(--navy)}
 .tabs{display:none}
@@ -209,19 +210,19 @@ input[type=range]{width:100%;height:28px;accent-color:var(--brand)}
   .tiles{grid-template-columns:minmax(0,1fr)}
 }
 /* ── 구급대원 앱: 눈부심이 적은 어두운 화면(기본). '밝은 화면' 버튼으로 바꿀 수 있음 ── */
-body.night .screen{color-scheme:dark;--card:#17233a;--ink:#e8eef8;--muted:#a4b5cf;--line:#2b3b57;--navy:#2a3b5c;--brand:#3570dc;--brand-soft:#223557;background:#0e1726;color:var(--ink)}
-body.night[data-level=good] .screen{--level:#4fd1a0;--level-soft:#12332d}
-body.night[data-level=warn] .screen{--level:#f2bd57;--level-soft:#35290f}
+body.night .screen{color-scheme:dark;--card:#0a303c;--ink:#ecfaf6;--muted:#a3cdd0;--line:#1d5563;--navy:#0d4150;--brand:#0070a8;--brand-soft:#0d4150;background:#04212b;color:var(--ink)}
+body.night[data-level=good] .screen{--level:#6df0a0;--level-soft:#12332d}
+body.night[data-level=warn] .screen{--level:#f6e08a;--level-soft:#3a3413}
 body.night[data-level=bad] .screen{--level:#ff858b;--level-soft:#3b1d27}
 .screen .dock,.screen .btn,.screen .ring div{background:var(--card)}
 .screen .btn.primary{background:var(--brand)}
 .screen .btn[aria-pressed=true]{background:var(--navy);border-color:var(--brand);color:#fff}
 .screen .ring{background:conic-gradient(var(--level) calc(var(--p)*1%),var(--card) 0)}
-body.night .screen .ring{background:conic-gradient(var(--level) calc(var(--p)*1%),#2b3b57 0)}
-body.night .screen ol i{color:#b9d0ff}
-body.night .screen ol li:first-child i{color:#0e1726}
+body.night .screen .ring{background:conic-gradient(var(--level) calc(var(--p)*1%),#1d5563 0)}
+body.night .screen ol i{color:#a6f5ea}
+body.night .screen ol li:first-child i{color:#04212b}
 body.night .screen .checks label:has(input:not(:checked)){background:#2b2413;border-color:#8d7132}
-body.night .screen .checks em{color:#f2bd57}
+body.night .screen .checks em{color:#f6e08a}
 body.night .screen .btn:hover{border-color:var(--brand)}
 body.night .screen .signal i{background:var(--ink)}
 .appright{display:flex;gap:8px;align-items:center}
@@ -265,10 +266,10 @@ body.night .screen .signal i{background:var(--ink)}
   .seg button{min-height:46px}
   input[type=range]{height:40px}
   .phone,.screen{max-width:100%}
-  body.night[data-tab=app]{background:#0e1726}
-  body.night[data-tab=app] .tabs{background:#17233a;border-color:#2b3b57}
-  body.night[data-tab=app] .tabs button{color:#a4b5cf}
-  body.night[data-tab=app] .tabs button[aria-selected=true]{color:#fff;border-bottom-color:#6b9cf5}
+  body.night[data-tab=app][data-view=ai]{background:var(--c-deep)}
+  body.night[data-tab=app] .tabs{background:#0a303c;border-color:#1d5563}
+  body.night[data-tab=app] .tabs button{color:#a3cdd0}
+  body.night[data-tab=app] .tabs button[aria-selected=true]{color:#fff;border-bottom-color:#24dfe0}
   body.night[data-tab=app] .screen{background:none}
 }
 @media (max-width:359px){
@@ -281,14 +282,14 @@ body.night .screen .signal i{background:var(--ink)}
   .box{padding:12px}
   .dock .btn{font-size:13px;padding:8px 4px}
 }
-/* ── 스케치 화면: 구급대 · 병원 (눈부심이 적은 남색) ── */
-.views{display:flex;gap:6px;background:#162a47;padding:5px;border-radius:14px}
-.views button{border:0;background:none;color:#d5e1f3;border-radius:10px;padding:9px 16px;font-weight:700;white-space:nowrap}
-.views button[aria-pressed=true]{background:#3570dc;color:#fff}
+/* ── 스케치 화면: 구급대 · 병원 (짙은 초록 · 밝은 초록 · 흰색, 세 가지 색만 사용) ── */
+.views{display:flex;gap:6px;background:var(--c-deep);padding:5px;border-radius:14px}
+.views button{border:0;background:none;color:var(--c-white);border-radius:10px;padding:9px 16px;font-weight:700;white-space:nowrap}
+.views button[aria-pressed=true]{background:var(--c-green);color:var(--c-white)}
 body:not([data-view=ai]) main,body:not([data-view=ai]) .tabs,body:not([data-view=ai]) .scenes,.e-view{display:none}
-body:not([data-view=ai]){background:#0e1726}
+body:not([data-view=ai]){background:none}html{background:var(--c-deep)}
 body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
-.e-view{max-width:1500px;margin:0 auto;padding:22px 28px 32px;gap:18px;color:#e8eef8}
+.e-view{max-width:1500px;margin:0 auto;padding:22px 28px 32px;gap:18px;color:var(--c-white)}
 .e-view button{color:inherit}
 .e-medic{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"map patient" "ranks phone" "api api" "foot foot"}
 /* 출동 전 화면 */
@@ -296,142 +297,147 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 .e-order{grid-area:order}.e-rmap{grid-area:rmap}.e-gear{grid-area:gear}
 .e-order dl{display:grid;gap:10px}
 .e-order dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:baseline}
-.e-order dt{font-size:14px;color:#a4b5cf}
+.e-order dt{font-size:14px;color:var(--c-white)}
 .e-order dd{font-size:18px;font-weight:700;line-height:1.4}
 .e-timer{font-variant-numeric:tabular-nums}
 .e-rmap .e-map{flex:1;min-height:370px}
 .e-rmap .e-pin{position:relative;cursor:pointer}
-.e-bubble{--dx:0px;position:absolute;bottom:42px;left:50%;transform:translateX(calc(-50% + var(--dx)));width:236px;display:grid;gap:5px;background:#fff;color:#14213a;border-radius:14px;padding:11px 13px;text-align:left;font:500 13px/1.4 var(--font);white-space:normal;word-break:keep-all;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:default}
-.e-bubble::after{content:'';position:absolute;left:calc(50% - var(--dx));bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg)}
-.e-view .e-bubble small{color:#51617c;font-weight:600}
+.e-medic .e-pin{position:relative}
+.e-near{position:absolute;top:36px;left:50%;transform:translateX(-50%);display:grid;background:var(--c-white);color:var(--c-deep);border:2px solid var(--c-green);border-radius:10px;padding:4px 9px;font:600 11px/1.35 var(--font);text-align:center;white-space:nowrap;box-shadow:0 3px 10px rgba(6,59,44,.35);pointer-events:none}
+.e-near.up{top:auto;bottom:36px}
+.e-near b{font-size:13px}
+#medicMap div:has(>.e-pin>.e-near),#medicMap div:has(>div>.e-pin>.e-near){z-index:9999!important}   /* 이름표가 다른 표시에 가리지 않게 */
+.e-bubble{--dx:0px;position:absolute;bottom:42px;left:50%;transform:translateX(calc(-50% + var(--dx)));width:236px;display:grid;gap:5px;background:var(--c-white);color:var(--c-deep);border-radius:14px;padding:11px 13px;text-align:left;font:500 13px/1.4 var(--font);white-space:normal;word-break:keep-all;box-shadow:0 8px 24px rgba(6,59,44,.4);cursor:default}
+.e-bubble::after{content:'';position:absolute;left:calc(50% - var(--dx));bottom:-7px;width:14px;height:14px;margin-left:-7px;background:var(--c-white);transform:rotate(45deg)}
+.e-view .e-bubble small{color:var(--c-deep);font-weight:600}
 .e-bubble b{font-size:15px}
-.e-bubble b.ok{color:#0f7a52}.e-bubble b.mid{color:#8a5a00}.e-bubble b.bad{color:#b32634}
-.e-bubble button{position:relative;z-index:1;border:0;border-radius:10px;background:#3570dc;color:#fff!important;font:700 13px var(--font);min-height:36px;margin-top:3px;cursor:pointer}
-.e-lift{margin:auto;width:min(520px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;border:1px solid #2b3b57;border-radius:20px;background:#17233a;color:#e8eef8;padding:18px}
-.e-lift::backdrop{background:rgba(5,10,20,.65)}
-.e-lift #liftClose{border:1px solid #2b3b57;background:none;border-radius:10px;padding:8px 14px;font-weight:700;min-height:40px}
+.e-bubble b.ok{color:var(--c-deep)}.e-bubble b.mid{color:var(--c-deep)}.e-bubble b.bad{color:var(--c-deep)}
+.e-bubble button{position:relative;z-index:1;border:0;border-radius:10px;background:var(--c-green);color:var(--c-white)!important;font:700 13px var(--font);min-height:36px;margin-top:3px;cursor:pointer}
+.e-lift{margin:auto;width:min(520px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;border:1px solid var(--c-green);border-radius:20px;background:var(--c-deep);color:var(--c-white);padding:18px}
+.e-lift::backdrop{background:rgba(6,59,44,.65)}
+.e-lift #liftClose{border:1px solid var(--c-green);background:none;border-radius:10px;padding:8px 14px;font-weight:700;min-height:40px}
 .e-lift ul{list-style:none;display:grid;gap:8px;margin:14px 0}
-.e-lift li{border:1px solid #2b3b57;border-radius:12px;padding:11px 13px;display:grid;gap:3px;font-size:14px;color:#d5e1f3}
+.e-lift li{border:1px solid var(--c-green);border-radius:12px;padding:11px 13px;display:grid;gap:3px;font-size:14px;color:var(--c-white)}
 .e-lift li div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
-.e-lift li strong{font-size:16px;color:#fff}
-.e-lift em{font-style:normal;font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:#2b3b57;color:#d5e1f3}
-.e-lift em.ok{background:#12402f;color:#6fe0b3}.e-lift em.mid{background:#35290f;color:#f2bd57}.e-lift em.bad{background:#3b1d27;color:#ff9a9f}
+.e-lift li strong{font-size:16px;color:var(--c-white)}
+.e-lift em{font-style:normal;font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--c-deep);color:var(--c-white)}
+.e-lift em.ok{background:var(--c-deep);color:var(--c-white)}.e-lift em.mid{background:var(--c-deep);color:var(--c-white)}.e-lift em.bad{background:var(--c-deep);color:var(--c-white)}
 .e-gearlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.e-gearlist button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #2b3b57;background:#111d31;border-radius:14px;padding:10px 12px;min-height:56px;font-size:15px;font-weight:600;word-break:keep-all}
-.e-gearlist i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #6b7a92;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;line-height:1}
-.e-gearlist button[aria-pressed=true]{border-color:#1f8a63;background:#12332d}
-.e-gearlist button[aria-pressed=true] i{background:#1f8a63;border-color:#1f8a63}
+.e-gearlist button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--c-green);background:var(--c-deep);border-radius:14px;padding:10px 12px;min-height:56px;font-size:15px;font-weight:600;word-break:keep-all}
+.e-gearlist i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--c-green);display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;line-height:1}
+.e-gearlist button[aria-pressed=true]{border-color:var(--c-green);background:var(--c-deep)}
+.e-gearlist button[aria-pressed=true] i{background:var(--c-green);border-color:var(--c-green)}
 .e-gobox{grid-area:go;display:grid;gap:8px;text-align:center}
-.e-gobox button{border:0;background:#cf3a47;border-radius:18px;min-height:64px;font-size:20px;font-weight:700}
-.e-gobox button.gone{background:#3570dc}
+.e-gobox button{border:0;background:var(--c-green);border-radius:18px;min-height:64px;font-size:20px;font-weight:700}
+.e-gobox button.gone{background:var(--c-green)}
 .e-mapcard{grid-area:map}.e-patient{grid-area:patient}.e-ranks{grid-area:ranks}.e-phone{grid-area:phone}
-.e-card{background:#17233a;border:1px solid #2b3b57;border-radius:20px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.e-card{background:var(--c-deep);border:1px solid var(--c-green);border-radius:20px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .e-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .e-view h3{font-size:14px}
-.e-view small{font-size:12px;font-weight:500;color:#a4b5cf}
-.e-sub,.e-note,.e-foot{font-size:12.5px;color:#a4b5cf}
+.e-view small{font-size:12px;font-weight:500;color:var(--c-white)}
+.e-sub,.e-note,.e-foot{font-size:12.5px;color:var(--c-white)}
 .e-foot{grid-column:1/-1;text-align:center}
 .e-api{grid-area:api}
 .e-form{display:flex;flex-wrap:wrap;gap:8px}
-.e-form input,.e-form select{background:#0b1322;color:#e8eef8;border:1px solid #2b3b57;border-radius:12px;padding:10px 12px;min-height:46px;font:inherit;min-width:0}
+.e-form input,.e-form select{background:var(--c-deep);color:var(--c-white);border:1px solid var(--c-green);border-radius:12px;padding:10px 12px;min-height:46px;font:inherit;min-width:0}
 .e-form input{flex:1 1 260px}
-.e-form button{border:1px solid #2b3b57;background:none;border-radius:12px;padding:10px 18px;font-weight:700;min-height:46px}
-.e-form button[type=submit]{background:#3570dc;border-color:#3570dc;color:#fff}
+.e-form button{border:1px solid var(--c-green);background:none;border-radius:12px;padding:10px 18px;font-weight:700;min-height:46px}
+.e-form button[type=submit]{background:var(--c-green);border-color:var(--c-green);color:var(--c-white)}
 .e-form button:disabled{opacity:.5;cursor:default}
 .e-apilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;max-height:420px;overflow:auto;list-style:none}
-.e-apilist li{border:1px solid #2b3b57;border-radius:12px;padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere}
+.e-apilist li{border:1px solid var(--c-green);border-radius:12px;padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere}
 .e-apilist strong{display:block;font-size:15px}
 .e-apilist b{font-size:24px}
-.e-apilist b.free{color:#4fd1a0}.e-apilist b.full{color:#ff858b}
-.e-apilist em{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;border-radius:99px;padding:1px 8px;background:#2b3b57}
-.e-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6b7a92;margin-right:8px}
-.e-dot.on{background:#35c48b}
+.e-apilist b.free{color:var(--c-green)}.e-apilist b.full{color:var(--c-white)}
+.e-apilist em{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;border-radius:99px;padding:1px 8px;background:var(--c-deep)}
+.e-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c-green);margin-right:8px}
+.e-dot.on{background:var(--c-green)}
 .e-chips{display:flex;flex-wrap:wrap;gap:6px}
-.e-chips button{border:1px solid #2b3b57;background:none;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;min-height:34px}
-.e-chips button[aria-pressed=true]{background:#3570dc;border-color:#3570dc;color:#fff}
-.e-map{position:relative;z-index:0;isolation:isolate;height:340px;border-radius:14px;overflow:hidden;background:#1c2b45}
+.e-chips button{border:1px solid var(--c-green);background:none;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;min-height:34px}
+.e-chips button[aria-pressed=true]{background:var(--c-green);border-color:var(--c-green);color:var(--c-white)}
+.e-map{position:relative;z-index:0;isolation:isolate;height:340px;border-radius:14px;overflow:hidden;background:var(--c-deep)}
 .e-map>svg,.e-map>.e-real{position:absolute;inset:0;width:100%;height:100%}
 .e-map>.e-real{visibility:hidden}
 .e-map.live>.e-real{visibility:visible}
 .e-map.live>svg{visibility:hidden}
-.e-pin{min-width:32px;height:32px;border-radius:99px;border:3px solid #fff;display:grid;place-items:center;font:700 14px var(--font);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.45)}
-.e-level{border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;background:#3b1d27;color:#ff858b}
-.e-level.calm{background:#35290f;color:#f2bd57}
+.e-pin{min-width:32px;height:32px;border-radius:99px;border:3px solid var(--c-white);display:grid;place-items:center;font:700 14px var(--font);color:var(--c-white);box-shadow:0 3px 10px rgba(6,59,44,.45)}
+.e-level{border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--c-deep);color:var(--c-white)}
+.e-level.calm{background:var(--c-deep);color:var(--c-white)}
 .e-vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
-.e-vitals div{border:1px solid #2b3b57;border-radius:12px;padding:8px 10px}
-.e-vitals dt{font-size:12px;color:#a4b5cf}
+.e-vitals div{border:1px solid var(--c-green);border-radius:12px;padding:8px 10px}
+.e-vitals dt{font-size:12px;color:var(--c-white)}
 .e-vitals dd{font-size:20px;font-weight:700;line-height:1.3}
 .e-vitals dd small{margin-left:3px}
-.e-vitals .hi{border-color:#8a3b48;background:#2c1b2a}
-.e-vitals .hi dd{color:#ff9ba0}
-.e-suspect{background:#1f3156;border-radius:12px;padding:10px 12px;font-size:14px}
+.e-vitals .hi{border-color:var(--c-green);background:var(--c-deep)}
+.e-vitals .hi dd{color:var(--c-white)}
+.e-suspect{background:var(--c-deep);border-radius:12px;padding:10px 12px;font-size:14px}
 .e-suspect b{display:block;font-size:17px}
 .e-ranks{display:flex;flex-direction:column}.e-circles{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:10px}
-.e-circle{position:relative;container-type:inline-size;word-break:keep-all;border-radius:20px;border:4px solid var(--c);background:#111d31;display:grid;place-content:center;justify-items:center;text-align:center;padding:46px 14px 20px;line-height:1.6;font-size:16px}
-.e-circle i{position:absolute;top:14px;left:16px;font-style:normal;color:#6b9cf5;font-weight:700;font-size:30px;line-height:1}
+.e-circle{position:relative;container-type:inline-size;word-break:keep-all;border-radius:20px;border:4px solid var(--c);background:var(--c-deep);display:grid;place-content:center;justify-items:center;text-align:center;padding:46px 14px 20px;line-height:1.6;font-size:16px}
+.e-circle i{position:absolute;top:14px;left:16px;font-style:normal;color:var(--c-green);font-weight:700;font-size:30px;line-height:1}
 .e-circle strong,.e-circle span{color:var(--c)}
-.e-circle strong{font-size:clamp(13px,11cqi,25px);line-height:1.3;margin-bottom:4px}
+.e-circle strong{max-width:100%;overflow-wrap:anywhere;font-size:clamp(13px,11cqi,25px);line-height:1.3;margin-bottom:4px}
 .e-circle span{font-size:clamp(13px,12cqi,25px);line-height:1.45}
 .e-circle em{font-style:normal;font-size:.72em;font-weight:700}
-.e-pick{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#1f3156;border-radius:12px;padding:10px 12px;font-size:14px}
+.e-pick{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:var(--c-deep);border-radius:12px;padding:10px 12px;font-size:14px}
 .e-pick[hidden]{display:none}
-.e-map.picking{outline:3px solid #6b9cf5;outline-offset:2px}
+.e-map.picking{outline:3px solid var(--c-green);outline-offset:2px}
 .e-map.picking .e-real,.e-map.picking .e-real *{cursor:crosshair!important}
 .e-place{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .e-notes{display:grid;gap:4px;margin-top:6px}
-.e-notes summary{cursor:pointer;padding:6px 0;font-weight:700;color:#d5e1f3}
+.e-notes summary{cursor:pointer;padding:6px 0;font-weight:700;color:var(--c-white)}
 .e-notes ol{list-style:none;display:grid;gap:4px;margin-bottom:6px}
-.e-notes li{display:block}.e-notes li b{color:#e8eef8}
+.e-notes li{display:block}.e-notes li b{color:var(--c-white)}
 .e-circle small{font-size:clamp(12px,8cqi,17px);line-height:1.4;margin-top:4px}
-.sev-high{border:3px solid #ff6b72!important}
-.sev-mid{border:3px solid #f2bd57!important}
+.sev-high{border:3px solid var(--c-white)!important}
+.sev-mid{border:3px solid var(--c-white)!important}
 .e-patient .e-vitals{display:block;font-size:15px}
 .e-patient .e-vitals div{display:flex;gap:8px;align-items:baseline;border:0;border-radius:0;background:none;padding:1px 0}
-.e-patient .e-vitals dt{font-size:15px;color:#c4d2e8}
+.e-patient .e-vitals dt{font-size:15px;color:var(--c-white)}
 .e-patient .e-vitals dd{font-size:16px}
-.e-ask{border:2px solid #5d79a8;background:#111d31;border-radius:12px;min-height:46px;font-weight:700;margin-top:auto}
-.e-askbox{display:grid;gap:8px;background:#111d31;border-radius:12px;padding:12px;font-size:14px}
+.e-ask{border:2px solid var(--c-green);background:var(--c-deep);border-radius:12px;min-height:46px;font-weight:700;margin-top:auto}
+.e-askbox{display:grid;gap:8px;background:var(--c-deep);border-radius:12px;padding:12px;font-size:14px}
 .e-askbox[hidden]{display:none}
 .e-dial{display:grid}
 .e-pad{display:grid;gap:10px;min-width:0}
-.e-dialbtn{border:0;background:#1f8a63;border-radius:12px;min-height:46px;font-weight:700;letter-spacing:.14em}
-.e-dialbtn:disabled{background:#2b3b57;cursor:default}
+.e-dialbtn{border:0;background:var(--c-green);border-radius:12px;min-height:46px;font-weight:700;letter-spacing:.14em}
+.e-dialbtn:disabled{background:var(--c-deep);cursor:default}
 .e-circle.off{opacity:.45}
-.e-phone .e-send{width:100%;margin-top:12px;min-height:56px;border-radius:18px;font-size:17px}.e-phone .e-send:disabled{background:#2b3b57;border:2px solid #4a6190;cursor:default}
-.e-screen{background:#0b1322;border:1px solid #2b3b57;border-radius:12px;padding:12px;text-align:center;font-weight:700;min-height:74px;display:grid;place-content:center}
+.e-callbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}.e-callbar svg{display:block;margin:auto}.e-callbar button{margin:0;min-width:0;min-height:56px;padding:8px 10px;font-size:16px}.e-phone .e-send:disabled{background:var(--c-deep);border:2px solid var(--c-green);cursor:default}
+.e-screen{background:var(--c-deep);border:1px solid var(--c-green);border-radius:12px;padding:12px;text-align:center;font-weight:700;min-height:74px;display:grid;place-content:center}
 .e-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:260px;width:100%;margin:0 auto}
-.e-keys button{aspect-ratio:1;max-width:64px;width:100%;justify-self:center;border:3px solid transparent;background:none;border-radius:50%;font-size:20px;font-weight:700}
+.e-keys button{aspect-ratio:1;max-width:64px;width:100%;justify-self:center;border:3px solid transparent;background:none;border-radius:14px;font-size:20px;font-weight:700}
 .e-keys button[data-rank]{border-color:var(--c)}
-.e-keys button[aria-pressed=true]{background:var(--c);color:#0e1726}
+.e-keys button[aria-pressed=true]{background:var(--c);color:var(--c-deep)}
 .e-keys button:disabled{opacity:.4;cursor:default}
 
 .e-er{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"big list" "counts list" "foot foot";align-items:start}
 .e-erbig{grid-area:big}.e-counts{grid-area:counts}.e-list{grid-area:list}
 .e-erinfo{display:flex;flex-direction:column;gap:12px;min-height:340px}
 .e-symptoms{font-size:16px}
-.e-erinfo button,.e-action{border:0;background:#3570dc;border-radius:12px;padding:11px 18px;font-weight:700;min-height:46px}
+.e-erinfo button,.e-action{border:0;background:var(--c-green);border-radius:12px;padding:11px 18px;font-weight:700;min-height:46px}
 .e-erinfo button{margin-top:auto}
 .e-decide{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
 .e-decide + button{margin-top:0}
 .e-decide button{margin:0;min-height:56px;border-radius:18px;font-size:17px;border:3px solid transparent}
-.e-decide .yes{background:#1f8a63}.e-decide .no{background:#cf3a47}
-.e-decide button[aria-pressed=true]{border-color:#fff}
+.e-decide .yes{background:var(--c-green)}.e-decide .no{background:var(--c-green)}
+.e-decide button[aria-pressed=true]{border-color:var(--c-white)}
 .e-decide.picked button[aria-pressed=false]{opacity:.5}
-.e-erinfo > button:disabled{background:#2b3b57;cursor:default}
+.e-erinfo > button:disabled{background:var(--c-deep);cursor:default}
 .e-decide button:disabled{cursor:default}
 @media (max-width:899px){.e-erinfo{min-height:0}}
 .e-counts{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
-.e-count{width:230px;max-width:100%;border:3px solid #3f5680;background:#17233a;border-radius:56px;text-align:center;padding:14px}
+.e-count{width:230px;max-width:100%;border:3px solid var(--c-green);background:var(--c-deep);border-radius:56px;text-align:center;padding:14px}
 .e-count span{display:block;font-weight:700}
 .e-count b{font-size:64px;line-height:1.15}
 .e-list{display:grid;gap:12px;min-width:0}
-.e-list button{text-align:left;background:#17233a;border:2px solid #2b3b57;border-radius:16px;padding:13px 16px;min-width:0}
+.e-list button{text-align:left;background:var(--c-deep);border:2px solid var(--c-green);border-radius:16px;padding:13px 16px;min-width:0}
 .e-list button b{display:block;font-size:15px}
-.e-list button .e-vline{font-size:12px;color:#a4b5cf;overflow-wrap:anywhere}
-.e-list button span{display:block;font-size:13.5px;color:#c4d2e8}
-.e-list button em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px;border-radius:99px;padding:1px 9px;background:#3b1d27;color:#ff9ba0}
-.e-list button em.ok{background:#12332d;color:#4fd1a0}.e-list button em.no{background:#43202a;color:#ff9a9f}
-.e-list button[aria-pressed=true]{border-color:#6b9cf5;background:#1f3156}
+.e-list button .e-vline{font-size:12px;color:var(--c-white);overflow-wrap:anywhere}
+.e-list button span{display:block;font-size:13.5px;color:var(--c-white)}
+.e-list button em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px;border-radius:99px;padding:1px 9px;background:var(--c-deep);color:var(--c-white)}
+.e-list button em.ok{background:var(--c-deep);color:var(--c-green)}.e-list button em.no{background:var(--c-deep);color:var(--c-white)}
+.e-list button[aria-pressed=true]{border-color:var(--c-green);background:var(--c-deep)}
 
 @media (max-width:899px){
   .views{width:100%}
@@ -461,6 +467,74 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
   .e-circle i{top:14px;left:18px;font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 세 가지 색 규칙: 채운 버튼은 밝은 초록 + 짙은 글자, 주의가 필요한 곳은 흰색으로 채움 */
+.top{background:var(--c-deep);border-bottom:3px solid var(--c-green);border-image:none}
+.mark{background:var(--c-deep)}
+.brand span{color:var(--c-white)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(--c-white)}
+.views{border:1px solid var(--c-green)}
+.views button[aria-pressed=true],.e-chips button[aria-pressed=true],.e-form button[type=submit],.e-view #apiNow,.e-gobox button,.e-erinfo button,.e-view .e-action,.e-view .e-dialbtn,.e-gearlist button[aria-pressed=true] i{background:var(--c-green);border-color:var(--c-green);color:var(--c-deep)}
+.e-view .e-bubble button{color:var(--c-deep)!important}
+.e-gobox button.gone{background:var(--c-deep);border:2px solid var(--c-green);color:var(--c-white)}
+.e-decide .no{background:var(--c-white);color:var(--c-deep)}
+.e-decide button[aria-pressed=true]{border-color:var(--c-deep);outline:3px solid var(--c-white)}
+.e-dialbtn:disabled,.e-phone .e-send:disabled,.e-erinfo > button:disabled{background:var(--c-deep);border:2px dashed var(--c-green);color:var(--c-white)}
+.e-suspect,.e-pick,.e-askbox{border:1px solid var(--c-green)}
+.e-level,.e-list button em,.e-lift em.bad{background:var(--c-white);color:var(--c-deep)}
+.e-level.calm,.e-lift em.mid,.e-list button em.no,.e-apilist em{background:var(--c-deep);color:var(--c-white);box-shadow:inset 0 0 0 1px var(--c-white)}
+.e-lift em.ok,.e-list button em.ok{background:var(--c-green);color:var(--c-deep)}
+.e-vitals .hi{background:var(--c-white);border-color:var(--c-white)}
+.e-vitals .hi :is(dt,dd,small){color:var(--c-deep)}
+.e-patient .e-vitals .hi dt{color:var(--c-white)}
+.e-patient .e-vitals .hi dd{background:var(--c-white);border-radius:7px;padding:0 8px}
+.e-list button[aria-pressed=true]{background:var(--c-green)}
+.e-list button[aria-pressed=true] :is(b,span,.e-vline){color:var(--c-deep)}
+.e-list button[aria-pressed=true] em.ok{background:var(--c-deep);color:var(--c-white)}
+.sev-high{border:4px solid var(--c-white)!important}
+.sev-mid{border:3px solid var(--c-green)!important}
+.e-pin{border-color:var(--c-white);box-shadow:0 0 0 2px var(--c-deep)}
+.e-real .leaflet-bar a,.e-real .leaflet-control-attribution,.e-real .leaflet-control-attribution a{background-color:var(--c-white);color:var(--c-deep)}
+.e-map .leaflet-container{background:var(--c-deep)}.e-map .leaflet-bar{border-color:var(--c-deep)}
+.e-view,.e-lift{scrollbar-color:var(--c-green) var(--c-deep)}
+.e-view *{scrollbar-color:var(--c-green) var(--c-deep)}
+/* 반투명 유리 버튼: 비치는 바탕 + 밝은 테두리 + 위아래 빛 */
+.views button[aria-pressed=true],.e-view .e-chips button,.e-view .e-form button,.e-view #apiNow,.e-view .e-gobox button,.e-view .e-erinfo button,.e-view .e-action,.e-view .e-dialbtn,.e-view .e-ask,.e-view .e-keys button[data-rank],.e-lift #liftClose{
+  --tint:rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%,rgba(255,255,255,.05)),var(--tint);
+  border:1.5px solid rgba(255,255,255,.5);color:var(--c-white);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.2),0 4px 14px rgba(6,59,44,.35)}
+.views button[aria-pressed=true],.e-view .e-chips button[aria-pressed=true],.e-view .e-form button[type=submit],.e-view #apiNow,.e-view .e-gobox button:not(.gone),.e-view .e-action,.e-view .e-dialbtn,.e-view .e-decide .yes,.e-view .e-keys button[aria-pressed=true]{--tint:rgba(61,220,132,.24);border-color:rgba(61,220,132,.9)}
+.e-view .e-decide .no{--tint:rgba(255,255,255,.2)}
+.e-view .e-chips button,.e-view .e-gobox button,.e-view .e-action,.e-view .e-dialbtn,.e-view .e-decide button{border-radius:99px}
+.e-view .e-decide button[aria-pressed=true]{outline:3px solid var(--c-white)}
+.e-view .e-dialbtn:disabled,.e-view .e-action:disabled,.e-view .e-erinfo > button:disabled{--tint:rgba(255,255,255,.04);border:1.5px dashed rgba(255,255,255,.5);box-shadow:none}
+.e-view .e-bubble button{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%),rgba(61,220,132,.4);border:1.5px solid var(--c-green);border-radius:99px;box-shadow:inset 0 1px 1px var(--c-white)}
+/* 배경: 숲에 비친 빛을 흐리게 본 느낌. 세 가지 색을 투명하게 겹쳐서 만듦 */
+body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;filter:blur(38px);background:
+  radial-gradient(16vmax 40vmax at 24% 26%,rgba(255,255,255,.13),transparent 70%),
+  radial-gradient(12vmax 46vmax at 71% 40%,rgba(255,255,255,.11),transparent 70%),
+  radial-gradient(34vmax 30vmax at 15% 20%,rgba(61,220,132,.36),transparent 72%),
+  radial-gradient(30vmax 34vmax at 83% 28%,rgba(61,220,132,.28),transparent 72%),
+  radial-gradient(40vmax 26vmax at 62% 88%,rgba(61,220,132,.34),transparent 72%),
+  radial-gradient(26vmax 24vmax at 14% 84%,rgba(61,220,132,.2),transparent 72%),
+  var(--c-deep)}
+.top{background:rgba(6,59,44,.82);border-bottom:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3)}
+.mark{background:none}
+.views{background:rgba(6,59,44,.4);border-color:rgba(255,255,255,.28)}
+.e-card,.e-count,.e-list button{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%),rgba(6,59,44,.6);border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 10px 30px rgba(6,59,44,.35);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
+.e-circle,.e-screen,.e-form input,.e-form select,.e-gearlist button,.e-suspect,.e-pick,.e-askbox{background-color:rgba(6,59,44,.5)}
+.e-screen,.e-form input,.e-form select,.e-gearlist button,.e-suspect,.e-pick,.e-askbox,.e-apilist li,.e-vitals div:not(.hi){border-color:rgba(255,255,255,.28)}
+.e-form option{background:var(--c-deep);color:var(--c-white)}
+.e-gearlist button[aria-pressed=true]{border-color:var(--c-green)}
+.e-list button[aria-pressed=true]{background:var(--c-green);border-color:var(--c-green)}
+@media (prefers-reduced-transparency:reduce){.top,.e-card,.e-count,.e-list button:not([aria-pressed=true]){background:var(--c-deep)}}
+/* 카드 테두리는 모두 얇고 반투명하게 */
+.e-circle,.e-count,.e-list button,.e-gearlist button{border-width:1px}
+.sev-high,.sev-mid{border-width:1px!important}
+.e-circle{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.sev-high{border-color:rgba(255,255,255,.5)!important}
+.sev-mid{border-color:rgba(61,220,132,.5)!important}
 </style>
 </head>
 <body data-view="ready" data-tab="app" data-level="good" class="night">
@@ -469,7 +543,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
   <div class="bar">
     <div class="brand">
       <div class="mark" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg>
+        <svg width="28" height="28" viewBox="32.5 19.3 43 43"><path fill="#3ddc84" d="M46 24.4a3.4 3.4 0 0 1 6.8 0v12a3 3 0 0 1-3 3H37.5a3.5 3.5 0 0 1 0-7H45a1 1 0 0 0 1-1z"/><path fill="#ffffff" d="M62 24.4a3.4 3.4 0 0 0-6.8 0C55.2 33.2 61.8 39.4 70.5 39.4a3.5 3.5 0 0 0 0-7H63a1 1 0 0 1-1-1z"/><path fill="#3ddc84" transform="rotate(180 54 40.8)" d="M46 24.4a3.4 3.4 0 0 1 6.8 0v12a3 3 0 0 1-3 3H37.5a3.5 3.5 0 0 1 0-7H45a1 1 0 0 0 1-1z"/><path fill="#ffffff" transform="rotate(180 54 40.8)" d="M62 24.4a3.4 3.4 0 0 0-6.8 0C55.2 33.2 61.8 39.4 70.5 39.4a3.5 3.5 0 0 0 0-7H63a1 1 0 0 1-1-1z"/></svg>
       </div>
       <div><b>이음 E-UM</b><span>지금 이 환자를 치료할 수 있는 병원을 이어줍니다</span></div>
     </div>
@@ -479,7 +553,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
       <button type="button" data-go="er" aria-pressed="false">병원 화면</button>
     </div>
     <div class="scenes" role="group" aria-label="대표 상황 선택">
-      <button type="button" data-scene="normal" style="--dot:#35c48b">평상시</button>
+      <button type="button" data-scene="normal" style="--dot:#38de78">평상시</button>
       <button type="button" data-scene="caution" style="--dot:#f0ac2b">주의 필요</button>
       <button type="button" data-scene="urgent" style="--dot:#ee5a62">긴급 상황</button>
     </div>
@@ -507,7 +581,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
   <section class="e-card e-rmap">
     <div class="e-head"><h2>현장까지 가는 길</h2><span class="e-sub">예상 거리·시간은 가상</span></div>
     <div class="e-map" id="readyMap"></div>
-    <p class="e-note">🚑는 우리 구급차, 빨간색 <b>!</b>는 환자가 있는 현장입니다. <b>!</b>를 누르면 승강기 정보가 열리고 닫힙니다.</p>
+    <p class="e-note">🚑는 우리 구급차, <b>!</b>는 환자가 있는 현장입니다. <b>!</b>를 누르면 승강기 정보가 열리고 닫힙니다.</p>
   </section>
   <section class="e-card e-gear">
     <div class="e-head"><h2>출동 전 장비 점검</h2><span class="e-level calm" id="gearCount" aria-live="polite"></span></div>
@@ -530,7 +604,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
     <div class="e-head"><h2>주변 대학병원 지도</h2><div class="e-chips" id="rangeChips" role="group" aria-label="병원 탐색 범위"></div></div>
     <div class="e-pick" id="pickBox" hidden><span id="pickNote" aria-live="polite"></span><div class="e-chips" id="quick" role="group" aria-label="구급차 위치 바로 고르기"></div></div>
     <div class="e-map" id="medicMap"></div>
-    <p class="e-note">초록·빨강·흰색 숫자는 1·2·3순위 병원, 🚑는 우리 구급차, 회색 🚑는 다른 구급차입니다.</p>
+    <p class="e-note">숫자는 1·2·3순위 병원, 초록 바탕 🚑는 우리 구급차, 흰 바탕 🚑는 다른 구급차입니다.</p>
   </section>
 
   <section class="e-card e-patient">
@@ -577,15 +651,17 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 
   <section class="e-card e-phone">
     <div class="e-head"><h2>유관병원 전화 연결</h2><span class="e-sub">번호 = 병원 순위</span></div>
-    <p class="e-screen" id="callStatus" aria-live="polite">1·2·3 중 번호를 고르고 DIAL을 누르세요</p>
+    <p class="e-screen" id="callStatus" aria-live="polite">1·2·3 중 번호를 고르고 전화 버튼을 누르세요</p>
     <div class="e-dial">
       <div class="e-pad">
-        <button type="button" class="e-dialbtn" id="dial" disabled>DIAL</button>
         <div class="e-keys" id="keys"></div>
       </div>
     </div>
     <p class="e-note">시연용 가상 통화·전송입니다. 실제 병원으로 전화하거나 정보를 보내지 않습니다.</p>
-    <button type="button" class="e-action e-send" id="sendInfo" disabled>환자 정보 보내기</button>
+    <div class="e-callbar">
+      <button type="button" class="e-action e-send" id="sendInfo" disabled>환자 정보 보내기</button>
+      <button type="button" class="e-dialbtn" id="dial" aria-label="전화 걸기" title="전화 걸기" disabled><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+    </div>
   </section>
   <section class="e-card e-api">
     <div class="e-head"><h2><span class="e-dot" id="apiDot" aria-hidden="true"></span>실시간 응급실 병상 (공공데이터)</h2><span class="e-sub">국립중앙의료원 · 실제 데이터</span></div>
@@ -595,7 +671,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
       <select id="apiEvery" aria-label="갱신 간격">
         <option value="3">3초마다</option><option value="10">10초마다</option><option value="30">30초마다</option><option value="60">1분마다</option>
       </select>
-      <button type="button" id="apiNow" style="background:#3570dc;border-color:#3570dc">조회</button>
+      <button type="button" id="apiNow" >조회</button>
       <button type="button" id="apiToggle">정지</button>
     </div>
     <p id="apiStatus">서비스키를 입력하고 조회를 누르세요.</p>
@@ -976,6 +1052,10 @@ function kakaoKit(){
           m.setBounds(bounds, ...(Array.isArray(pad) ? pad : [pad, pad, pad, pad]));
         },
         resize(){ m.relayout(); },
+        route(path, {color, weight, opacity, dash}){
+          const line = new kakao.maps.Polyline({map:m, path:path.map(ll), strokeColor:color, strokeWeight:weight, strokeOpacity:opacity, strokeStyle:dash ? 'shortdash' : 'solid'});
+          return {remove:() => line.setMap(null)};
+        },
         onTap(f){ kakao.maps.event.addListener(m, 'click', e => f([e.latLng.getLat(), e.latLng.getLng()])); },
         marker(pos, html, title, onClick){
           const el = document.createElement('div');
@@ -1015,6 +1095,10 @@ function leafletKit(){
         /* animate:false — 창 크기가 바뀔 때 경로 선과 병원 표시가 어긋나 보이지 않게 함 */
         fit(points, pad){ const [t, r, b, l] = Array.isArray(pad) ? pad : [pad, pad, pad, pad]; m.fitBounds(L.latLngBounds(points), {paddingTopLeft:[l, t], paddingBottomRight:[r, b], animate:false}); },
         resize(){ m.invalidateSize(); },
+        route(path, {color, weight, opacity, dash}){
+          const line = L.polyline(path, {color, weight, opacity, dashArray:dash ? '8 9' : null, interactive:false}).addTo(m);
+          return {remove:() => line.remove()};
+        },
         onTap(f){ m.on('click', e => f([e.latlng.lat, e.latlng.lng])); },
         marker(pos, html, title, onClick){
           const marker = L.marker(pos, {icon:L.divIcon({className:'', html, iconSize:[32, 32]}), title}).addTo(m);
@@ -1274,10 +1358,13 @@ if (/^https?:$/.test(location.protocol)){
 /* ── 스케치 화면(구급대 · 병원). 병상 수는 공공데이터, 이동시간은 길찾기 또는 거리 추정, 대기시간은 병상 수로 추정, 나머지는 가상 ── */
 (() => {
 const el = id => document.getElementById(id);
-const COLORS = ['#35c48b', '#ff6b72', '#e8eef8'];
+const DEEP = '#063b2c', GREEN = '#3ddc84', WHITE = '#ffffff';   // 화면에 쓰는 세 가지 색
+const COLORS = [GREEN, WHITE, WHITE];                              // 1·2·3위 카드
+const PINS = [[GREEN, DEEP], [WHITE, DEEP], [DEEP, WHITE]];       // 1·2·3위 지도 표시: 바탕, 글자
 const ME = [37.5146,127.1060];   // 가상 사건 현장: 송파구청
 const OTHERS = [[37.5480,127.0720],[37.5630,127.0150]];   // 다른 구급차
-const HOSP = [
+/* 1·2·3이 될 병원 세 곳. 병상 목록과 병원 좌표를 받으면 우리 구급차에서 가까운 순서로 바뀜 (아래는 받기 전에 보여줄 값) */
+let HOSP = [
   {id:'asan',  name:'서울아산병원',         beds:undefined, hpid:'A1100009', depts:['신경과','신경외과','뇌졸중센터'], pos:[37.5267,127.1083]},
   {id:'anam',  name:'고려대학교 안암병원', beds:undefined, hpid:'A1100008', depts:['신경과','신경외과'],             pos:[37.5871,127.0265]},
   {id:'snu',   name:'서울대학교병원',       beds:undefined, hpid:'A1100017', depts:['신경과','뇌졸중센터'],           pos:[37.5797,126.9990]}
@@ -1289,7 +1376,7 @@ const WAIT_WORST = 90, WAIT_UNKNOWN = 40;                          // 병상 -5 
 const waitOf = beds => beds == null ? WAIT_UNKNOWN : (WAIT_RULE.find(([min]) => beds >= min) || [0, WAIT_WORST])[1];
 const SORTS = {
   best:{label:'종합 추천', cmp:(a, b) => a.score.total - b.score.total || (b.score.beds ?? -999) - (a.score.beds ?? -999) || a.move - b.move},
-  move:{label:'예상 도착(거리순)', cmp:(a, b) => a.move - b.move},
+  move:{label:'예상 도착(거리순)', cmp:(a, b) => distance(here, a.pos) - distance(here, b.pos)},
   wait:{label:'대기시간', cmp:(a, b) => a.wait - b.wait || a.move - b.move},
   beds:{label:'병상수', cmp:(a, b) => (b.beds ?? -999) - (a.beds ?? -999) || a.move - b.move},
 };
@@ -1297,7 +1384,7 @@ const RANGES = [[9999,'전체'], [45,'45분 이내'], [15,'15분 이내']];
 const SYMPTOMS = ['고혈압','호흡불규칙','산소포화도 저하','언어장애','편마비'];
 const match = h => h.depts.filter(d => NEED.includes(d)).length;
 
-let sort = 'best', range = 9999, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null, pick = 0;
+let sort = 'move', range = 9999, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null, pick = 0;
 let ranked = [];
 /* 구급차 위치와 병원까지의 이동시간. 처음에는 거리로 계산해 두고, 도로 시간을 받으면 바꿈 */
 const PLACES = [['mine','내 위치'], ['pick','임의 지정']];
@@ -1306,7 +1393,7 @@ let here = ME, place = 'mine';   // 내 위치를 확인하기 전에는 시연 
 /* 직선거리의 1.4배를 간다고 가정. 속도는 시내 시속 25km, 30km 넘게 떨어지면 고속도로를 고려해 시속 70km */
 const byDistance = pos => { const km = distance(here, pos); return Math.max(1, Math.round(km * 1.4 / (km > 30 ? 70 : 25) * 60)); };
 const mins = m => m < 120 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
-function useDistance(){ HOSP.forEach(h => { h.move = byDistance(h.pos); h.road = false; }); }
+function useDistance(){ new Set([...HOSP, ...(chosen ? [chosen] : [])]).forEach(h => { h.move = byDistance(h.pos); h.road = false; h.path = null; }); }
 /* 종합 점수 = 이동시간 + 추정 대기시간. 낮을수록 먼저 추천. 5분마다(또는 구급차 위치가 바뀔 때) 다시 계산 */
 function scoreAll(){ HOSP.forEach(h => { h.score = {move:h.move, road:h.road, beds:h.beds, wait:waitOf(h.beds), total:h.move + waitOf(h.beds)}; }); }
 HOSP.forEach(h => { h.wait = waitOf(h.beds); });
@@ -1321,11 +1408,11 @@ function schematic(points){
   const [s, n, w, e] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
   const x = p => 80 + (p[1] - w) / (e - w || 1) * 440, y = p => 280 - (p[0] - s) / (n - s || 1) * 230;
   return `<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="병원과 구급차 위치 약식 지도">
-    <path d="M-100 250C120 200 220 290 380 210S560 190 700 150" fill="none" stroke="#2c4a75" stroke-width="30"/>
-    <g stroke="#2b3b57" stroke-width="8"><path d="M-100 80H700M-100 190H700M150 -40V380M320 -40V380M480 -40V380"/></g>
+    <path d="M-100 250C120 200 220 290 380 210S560 190 700 150" fill="none" stroke="${GREEN}" stroke-opacity=".35" stroke-width="30"/>
+    <g stroke="${WHITE}" stroke-opacity=".25" stroke-width="8"><path d="M-100 80H700M-100 190H700M150 -40V380M320 -40V380M480 -40V380"/></g>
     ${points.map(p => `<circle cx="${x(p.pos)}" cy="${y(p.pos)}" r="17" fill="${p.color}" stroke="#fff" stroke-width="3"/>
       <text x="${x(p.pos)}" y="${y(p.pos) + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${p.ink || '#fff'}">${p.mark}</text>
-      <text x="${x(p.pos)}" y="${y(p.pos) + (p.above ? -25 : 34)}" text-anchor="middle" font-size="13" fill="#e8eef8">${p.label}</text>`).join('')}
+      <text x="${x(p.pos)}" y="${y(p.pos) + (p.above ? -25 : 34)}" text-anchor="middle" font-size="13" fill="${WHITE}">${p.label}</text>`).join('')}
   </svg>`;
 }
 function drawMap(id, points, pad = 36){
@@ -1342,7 +1429,7 @@ function drawMap(id, points, pad = 36){
     m.map = mapKit.create(box.querySelector('.e-real'), () => box.classList.add('live'));
     m.markers = [];
     if (id === 'medicMap') m.map.onTap(pos => { if (place === 'pick') moveTo('pick', pos); });   // '임의 지정'일 때만 누른 곳으로 옮김
-    m.fit = () => m.map.fit(m.points.map(p => p.pos), m.pad);
+    m.fit = () => m.map.fit([...m.points.filter(p => !p.far).map(p => p.pos), ...(m.lines || [])], m.pad);   // far: 화면 범위를 정할 때 빼는 표시
     new ResizeObserver(() => { if (box.offsetWidth){ m.map.resize(); m.fit(); if (id === 'readyMap') placeBubble(); } }).observe(box);
   }
   m.markers.forEach(x => x.remove());
@@ -1438,8 +1525,8 @@ function showLifts(){
 const expired = l => /^\d{8}$/.test(l.applcEnDt) && l.applcEnDt < new Date().toLocaleDateString('sv-SE').replaceAll('-', '');
 const readyMap = () => {
   drawMap('readyMap', [
-    {pos:BASE, color:'#3570dc', mark:'🚑', label:'우리 구급차'},
-    {pos:ME, color:'#cf3a47', mark:'!', label:'환자 현장', above:true, extra:liftBubble(), onTap:tapSite}
+    {pos:BASE, color:GREEN, ink:DEEP, mark:'🚑', label:'우리 구급차'},
+    {pos:ME, color:DEEP, mark:'!', label:'환자 현장', above:true, extra:liftBubble(), onTap:tapSite}
   ], bubbleOpen ? [215, 36, 36, 36] : 36);
   placeBubble();
 };
@@ -1485,7 +1572,7 @@ function medic(){
   const stroke = speech || side;
   el('triage').textContent = stroke ? '자동분류: 긴급' : '자동분류: 주의';
   el('triage').classList.toggle('calm', !stroke);
-  /* 중증도에 따라 환자정보창 테두리 색: 긴급 빨강, 주의 주황 */
+  /* 중증도에 따라 환자정보창 테두리: 긴급 굵은 흰색, 주의 초록 */
   const card = document.querySelector('.e-patient');
   card.classList.toggle('sev-high', stroke);
   card.classList.toggle('sev-mid', !stroke);
@@ -1499,10 +1586,70 @@ function medic(){
 }
 
 /* 추천 병원 카드와 전화 칸. 실시간 병상 수가 바뀌면 이 부분만 다시 그림 */
+/* 병상 목록에 나온 병원 가운데 우리 구급차에서 직선거리로 가장 가까운 곳 */
+let bedList = [], nearShown = '';     // bedList: 하단 '실시간 응급실 병상' 칸에 지금 나온 병원 [{hpid, name}]
+const spots = {};                     // 지역별 병원 좌표 {지역: Map(hpid → [위도, 경도])}
+/* 병상 목록의 병원을 우리 구급차에서 가까운 순서로 (직선거리) */
+function byNear(){
+  const at = spots[el('apiRegion').value];
+  if (!at) return [];
+  return bedList.filter(h => at.has(h.hpid))
+    .map(h => ({...h, pos:at.get(h.hpid), km:distance(here, at.get(h.hpid))}))
+    .sort((a, b) => a.km - b.km);
+}
+const nearestHospital = () => byNear()[0] || null;
+/* 가까운 세 곳을 1·2·3으로 구성하고 하단 목록도 같은 순서로 놓음. 병원이 바뀌었으면 true */
+const known = new Map(HOSP.map(h => [h.hpid, h]));   // 같은 병원은 같은 정보를 계속 씀 (전화·환자 정보가 이어지게)
+function composeTop(){
+  const list = byNear();
+  if (!list.length){   // 병원 좌표를 아직 못 받았으면 원래 세 곳의 병상수만 갱신
+    HOSP.forEach(h => { const b = bedList.find(x => x.hpid === h.hpid); if (b){ h.beds = b.beds; h.wait = waitOf(b.beds); } });
+    return false;
+  }
+  const before = HOSP.map(h => h.hpid).sort().join();
+  HOSP = list.slice(0, 3).map(h => {
+    if (!known.has(h.hpid)) known.set(h.hpid, {id:h.hpid, hpid:h.hpid, name:h.name, depts:[]});
+    return Object.assign(known.get(h.hpid), {pos:h.pos, beds:h.beds, wait:waitOf(h.beds)});
+  });
+  const order = new Map(list.map((h, i) => [h.hpid, i])), box = el('apiList'), top = box.scrollTop;
+  const place = li => order.get(li.dataset.hpid) ?? 999;
+  const rows = [...box.children], sorted = [...rows].sort((a, b) => place(a) - place(b));
+  if (sorted.some((li, i) => li !== rows[i])){ box.append(...sorted); box.scrollTop = top; }
+  return before !== HOSP.map(h => h.hpid).sort().join();
+}
+const spotAsked = {};
+async function loadSpots(region){
+  if (spots[region] || Date.now() - (spotAsked[region] || 0) < 30000) return;   // 한 번 받으면 다시 묻지 않고, 실패하면 30초 뒤에 다시
+  spotAsked[region] = Date.now();
+  try{
+    const res = await fetch(`${BEDS_SERVER}/api/hospitals?region=${encodeURIComponent(region)}`, {referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10000)});
+    if (!res.ok) return;
+    spots[region] = new Map((await res.json()).items.map(h => [h.hpid, [h.lat, h.lng]]));
+    if (region === el('apiRegion').value) updateRanks();
+  }catch(err){ /* 다음 병상 갱신 때 다시 시도 */ }
+}
+const tagUp = h => here[0] < h.pos[0];   // 구급차가 남쪽에 있으면 이름표를 위에 둬 경로 선을 가리지 않게 함
+const nearTag = h => `<span class="e-near${tagUp(h) ? ' up' : ''}">가장 가까운 병원<b>${h.name.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)}</b>${h.km.toFixed(1)}km</span>`;
+
+/* 우리 구급차에서 1·2·3순위 병원까지 가는 길. 1순위는 진하게, 2·3순위는 연하게.
+   실선은 도로 경로(카카오 길찾기, 안 되면 OpenStreetMap 도로), 점선은 둘 다 못 받았을 때의 직선 */
+let routeLines = [], routesShown = '';
+function drawRoutes(){
+  const m = maps.medicMap?.map;
+  if (!m) return;
+  const key = here.join() + ranked.map(h => `|${h.hpid}${h.path ? h.path.length + h.path.join() : ''}`).join('');
+  if (key === routesShown) return;
+  routesShown = key;
+  routeLines.forEach(l => l.remove());
+  maps.medicMap.lines = ranked.flatMap(h => h.path || []);
+  maps.medicMap.fit();   // 경로가 화면에 다 들어오게
+  routeLines = ranked.map((h, i) => [i, h.path ? [here, ...h.path, h.pos] : [here, h.pos], !h.path]).reverse()   // 1순위를 맨 위에
+    .map(([i, path, dash]) => m.route(path, {color:DEEP, weight:i ? 5 : 7, opacity:i ? .35 : .95, dash}));
+}
 function renderRanks(){
   const before = ranked.map(h => h.id).join();
   ranked = HOSP.filter(h => h.move <= range).sort(SORTS[sort].cmp);
-  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds > 0 ? h.beds : h.beds <= 0 && h.beds !== null ? `${h.beds} <em>과밀</em>` : `<em>${bedText(h)}</em>`}</span><span>이동 ${mins(h.move)}${h.road ? '' : ' <em>추정</em>'}</span><span>대기 ${h.wait}분 <em>추정</em></span><small>${h.depts.join(' · ')}</small></div>`).join('')
+  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds > 0 ? h.beds : h.beds <= 0 && h.beds !== null ? `${h.beds} <em>과밀</em>` : `<em>${bedText(h)}</em>`}</span><span>이동 ${mins(h.move)}${h.road ? '' : ' <em>추정</em>'}</span><span>대기 ${h.wait}분 <em>추정</em></span>${h.depts.length ? `<small>${h.depts.join(' · ')}</small>` : ''}</div>`).join('')
     || '<p class="e-sub">이 범위 안에는 병원이 없어요. 탐색 범위를 넓혀 주세요.</p>';
 
   el('keys').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => {
@@ -1513,34 +1660,35 @@ function renderRanks(){
     if (calling) return;
     pick = +b.dataset.rank;
     el('keys').querySelectorAll('[data-rank]').forEach(k => k.setAttribute('aria-pressed', k === b));
-    el('callStatus').textContent = `${ranked[pick - 1].name} 선택 · DIAL을 누르거나 환자 정보를 보내세요`;
+    el('callStatus').textContent = `${ranked[pick - 1].name} 선택 · 전화 버튼을 누르거나 환자 정보를 보내세요`;
     el('dial').disabled = el('sendInfo').disabled = false;
   });
   el('dial').disabled = !ranked[pick - 1];
   el('sendInfo').disabled = calling || !ranked[pick - 1];
   el('dial').onclick = () => { if (ranked[pick - 1]) call(ranked[pick - 1]); };
 
-  if (before === ranked.map(h => h.id).join() && maps.medicMap?.points.length && !redrawMap) return;   // 순위가 그대로면 지도는 두기
+  const near = nearestHospital(), nearKey = near ? near.hpid : '';
+  if (nearKey === nearShown && before === ranked.map(h => h.id).join() && maps.medicMap?.points.length && !redrawMap) return drawRoutes();   // 순위가 그대로면 지도는 두기
   redrawMap = false;
+  nearShown = nearKey;
   drawMap('medicMap', [
-    {pos:here, color:'#3570dc', mark:'🚑', label:'우리 구급차', above:false},
-    ...OTHERS.map((pos, i) => ({pos, color:'#6b7a92', mark:'🚑', label:`다른 구급차 ${i + 1}`})),
-    ...ranked.map((h, i) => ({pos:h.pos, color:COLORS[i], ink:'#0e1726', mark:i + 1, label:h.name, above:h.id === 'asan'}))
-  ]);
+    {pos:here, color:GREEN, ink:DEEP, mark:'🚑', label:'우리 구급차', above:false},
+    ...OTHERS.map((pos, i) => ({pos, color:WHITE, ink:DEEP, mark:'🚑', label:`다른 구급차 ${i + 1}`, far:ranked.length > 0})),
+    ...ranked.map((h, i) => ({pos:h.pos, color:PINS[i][0], ink:PINS[i][1], mark:i + 1, label:h.name, above:h.id === 'asan', extra:near?.hpid === h.hpid ? nearTag(near) : ''})),
+    /* 1·2·3순위 병원이 가장 가까우면 그 표시에 이름표만 붙임 */
+    ...(near && !ranked.some(h => h.hpid === near.hpid) ? [{pos:near.pos, color:WHITE, ink:DEEP, mark:'H', label:near.name, extra:nearTag(near)}] : [])
+  ], near ? (tagUp(near) ? [88, 84, 36, 84] : [36, 84, 88, 84]) : 36);   // 이름표가 지도 끝에서 잘리지 않게 여백을 둠
+  drawRoutes();
 }
 
 /* 공공데이터(서울) 조회 결과를 추천 병원에 반영. 순위가 바뀌어도 고른 병원은 유지 */
-function updateRanks(items){
-  let changed = false;
-  const first = HOSP.some(h => h.beds === undefined);
-  for (const h of HOSP){
-    const item = items.find(i => i.querySelector('hpid')?.textContent.trim() === h.hpid);
-    const raw = item?.querySelector('hvec')?.textContent.trim();
-    const beds = raw ? Number(raw) : null;
-    if (h.beds !== beds){ h.beds = beds; h.wait = waitOf(beds); changed = true; }
-  }
+function updateRanks(){
+  const before = HOSP.map(h => h.beds).join(), first = HOSP.some(h => h.beds === undefined);
+  const moved = composeTop();
+  const changed = moved || before !== HOSP.map(h => h.beds).join();
   el('rankNote').textContent = `병상수: 실시간 (국립중앙의료원) · ${new Date().toLocaleTimeString('ko-KR', {hour12:false})} 조회 · 대기시간은 남은 병상수로 추정`;
-  if (first) recommend();
+  if (moved) loadRoute(true);   // 병원이 바뀌면 이동시간도 새로 조회
+  else if (first) recommend();
   else if (changed) rerank();
 }
 
@@ -1561,31 +1709,35 @@ let routeRun = 0, routeAt = 0, findRun = 0;
 const clock = t => new Date(t).toLocaleTimeString('ko-KR', {hour12:false, hour:'2-digit', minute:'2-digit'});
 function recommend(){
   const best = () => [...HOSP].sort(SORTS.best.cmp);
+  HOSP.forEach(h => { h.score ??= {total:0}; });   // 새로 들어온 병원
   const old = best()[0], known = old.score.beds !== undefined;   // 병상수를 받기 전의 임시 순위와는 비교하지 않음
   scoreAll();
   const now = best();
   el('scoreList').innerHTML = now.map(h => `<li><b>${h.name} ${mins(h.score.total)}</b> = 이동 ${mins(h.score.move)}${h.score.road ? '' : '(거리 추정)'} + 대기 ${h.score.wait}분(${h.score.beds == null ? '병상 정보 없음' : `남은 병상 ${h.score.beds}`})</li>`).join('');
-  el('bestNote').textContent = `종합 추천: ${clock(Date.now())} 계산 · 5분마다 다시 계산` + (known && old !== now[0] ? ` · 1순위가 ${old.name}에서 ${now[0].name}(으)로 바뀜` : '');
-  if (place === 'pick') el('pickNote').textContent = `지금 1순위: ${now[0].name} (이동 ${mins(now[0].move)} + 대기 ${now[0].score.wait}분). 다시 누르면 위치가 바뀌어요. 바로 고르기:`;
+  el('bestNote').textContent = `종합 추천: ${clock(Date.now())} 계산 · 5분마다 다시 계산` + (known && sort === 'best' && old !== now[0] ? ` · 1순위가 ${old.name}에서 ${now[0].name}(으)로 바뀜` : '');
   rerank();
+  if (place === 'pick' && ranked[0]) el('pickNote').textContent = `지금 1순위: ${ranked[0].name} (이동 ${mins(ranked[0].move)} + 대기 ${ranked[0].wait}분). 다시 누르면 위치가 바뀌어요. 바로 고르기:`;
 }
 async function loadRoute(moved){
   const run = ++routeRun, note = el('moveNote');
   routeAt = Date.now();
+  composeTop();
+  const asked = HOSP;
   if (moved){ useDistance(); redrawMap = true; recommend(); }
   note.textContent = '이동시간: 도로 시간을 조회하는 중…';
-  let minutes = {};
+  let minutes = [], paths = [], by = [];
   try{
-    const res = await fetch(`${BEDS_SERVER}/api/route?lat=${here[0].toFixed(3)}&lng=${here[1].toFixed(3)}`, {cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(9000)});
-    if (res.ok) minutes = (await res.json()).minutes || {};
+    const res = await fetch(`${BEDS_SERVER}/api/route?lat=${here[0].toFixed(3)}&lng=${here[1].toFixed(3)}&to=${asked.map(h => h.pos.map(v => v.toFixed(4)).join()).join('|')}`, {cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(9000)});
+    if (res.ok) ({minutes = [], paths = [], by = []} = await res.json());
   }catch(err){ /* 조회가 막히면 아래에서 거리로 계산 */ }
   if (run !== routeRun) return;   // 그사이 위치가 또 바뀌면 버림
   useDistance();
-  HOSP.forEach(h => { if (Number.isFinite(minutes[h.id])){ h.move = minutes[h.id]; h.road = true; } });
+  asked.forEach((h, i) => { if (Number.isFinite(minutes[i])){ h.move = minutes[i]; h.road = true; } h.path = paths[i]?.length ? paths[i] : null; });
   const got = HOSP.filter(h => h.road).length;
   note.textContent = got === HOSP.length ? `이동시간: 실제 도로 기준 (카카오 길찾기, 일반 차량) · ${clock(Date.now())} 조회`
     : got ? '이동시간: 실제 도로 기준. \'추정\' 표시가 있는 병원은 조회가 안 돼 거리로 계산'
     : '이동시간: 도로 조회가 안 돼 거리로 계산한 추정값';
+  note.textContent += asked.every(h => h.path) ? (by.includes('osm') ? ' · 경로선: 실제 도로 (© OpenStreetMap, 교통상황 미반영)' : ' · 경로선: 카카오 길찾기') : ' · 경로를 못 받은 병원은 직선 점선';
   recommend();
 }
 /* 출동후 화면을 보고 있을 때만, 마지막 계산에서 5분이 지났으면 다시 조회 */
@@ -1631,7 +1783,7 @@ el('quick').querySelectorAll('button').forEach(b => b.onclick = () => moveTo('pi
 
 function reset(){
   clearTimeout(callTimer); calling = false; pick = 0;
-  el('callStatus').textContent = '1·2·3 중 번호를 고르고 DIAL을 누르세요';
+  el('callStatus').textContent = '1·2·3 중 번호를 고르고 전화 버튼을 누르세요';
   medic();
 }
 
@@ -1783,6 +1935,7 @@ function hospitalRow(item){
   const yn = v => v === 'Y' ? '가능' : /^N/.test(v) ? '불가' : '정보 없음';
   const li = document.createElement('li');
   const add = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; li.append(n); };
+  li.dataset.hpid = get('hpid');
   const id = get('hpid'), t = get('hvidate'), raw = get('hvec');
   const beds = raw === '' ? null : Number(raw), before = apiPrev.get(id);
   add('strong', get('dutyName'));
@@ -1797,21 +1950,7 @@ function hospitalRow(item){
   return li;
 }
 
-/* 추천 병원은 모두 서울이라, 다른 지역을 보고 있을 때는 서울을 따로 조회 */
-const SEOUL = '서울특별시';
-let seoulBusy = false, seoulAt = 0;
 let apiWait = 0;   // 연결에 실패하면 30초 쉬었다가 다시 시도 (서버가 과한 요청으로 보고 막는 것을 방지)
-async function loadSeoul(){
-  if (seoulBusy || Date.now() - seoulAt < 30000) return;   // 서버가 결과를 30초 동안 다시 쓰므로 그보다 자주 묻지 않음
-  seoulBusy = true;
-  seoulAt = Date.now();
-  try{
-    const res = await fetch(`${BEDS_SERVER}/api/beds?region=${encodeURIComponent(SEOUL)}`, {cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10000)});
-    const xml = new DOMParser().parseFromString(await res.text(), 'text/xml');
-    if (res.ok && xml.querySelector('resultCode')?.textContent.trim() === '00') updateRanks([...xml.querySelectorAll('item')]);
-  }catch(err){ /* 직전 값을 그대로 두고 다음 갱신 때 다시 시도 */ }
-  finally{ seoulBusy = false; }
-}
 
 async function loadBeds(){
   if (apiBusy) return;
@@ -1821,7 +1960,6 @@ async function loadBeds(){
   const serviceKey = /%[0-9A-F]{2}/i.test(key) ? key : encodeURIComponent(key);
   apiBusy = true;
   const run = apiRun, region = el('apiRegion').value, status = el('apiStatus');
-  if (region !== SEOUL && useServer) loadSeoul();
   try{
     apiCalls++;
     const url = useServer
@@ -1840,12 +1978,14 @@ async function loadBeds(){
       return;
     }
     const items = [...xml.querySelectorAll('item')];
-    if (region === SEOUL) updateRanks(items);
     const beds = i => Number(i.querySelector('hvec')?.textContent ?? -999);
     items.sort((a, b) => beds(b) - beds(a));
     const list = el('apiList'), top = list.scrollTop;
     list.replaceChildren(...items.map(hospitalRow));
     list.scrollTop = top;
+    bedList = items.map(i => ({hpid:i.querySelector('hpid')?.textContent.trim(), name:i.querySelector('dutyName')?.textContent.trim() || '', beds:i.querySelector('hvec')?.textContent.trim() ? beds(i) : null}));
+    loadSpots(region);
+    updateRanks();
     const free = items.reduce((sum, i) => sum + Math.max(0, beds(i)), 0);
     status.textContent = items.length
       ? `${region} ${items.length}곳 · 가용 병상 합계 ${free} · ${new Date().toLocaleTimeString('ko-KR', {hour12:false})} 조회 (이번 접속 ${apiCalls}회)`
@@ -1882,10 +2022,12 @@ el('apiRegion').onchange = () => {
   apiRun++;
   apiPrev = new Map();
   el('apiList').replaceChildren();
+  bedList = [];
+  renderRanks();
   el('apiStatus').textContent = '병상 정보를 불러오는 중…';
   (async () => { while (apiBusy) await new Promise(f => setTimeout(f, 100)); setLive(true); tick(); })();
 };
-/* 공공데이터 칸이나 추천 병원 중 하나라도 보이면 갱신 */
+/* 공공데이터 칸, 추천 병원, 지도 중 하나라도 보이면 갱신 */
 const inView = new Set();
 const watcher = new IntersectionObserver(entries => {
   const was = apiSeen;
@@ -1893,7 +2035,7 @@ const watcher = new IntersectionObserver(entries => {
   apiSeen = inView.size > 0;
   if (apiSeen && !was) tick();
 });
-['.e-api', '.e-ranks'].forEach(q => watcher.observe(document.querySelector(q)));
+['.e-api', '.e-ranks', '.e-mapcard'].forEach(q => watcher.observe(document.querySelector(q)));
 setLive(true);
 
 ready();
