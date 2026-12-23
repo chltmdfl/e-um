@@ -302,9 +302,9 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 .e-view button{color:inherit}
 .e-medic{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"map patient" "ranks phone" "api api" "foot foot"}
 /* 출동 전 화면 */
-.e-ready{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"order rmap" "gear gear" "go go" "foot foot"}
+.e-ready{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"rmap order" "gear gear" "go go" "foot foot"}
 .e-order{grid-area:order}.e-rmap{grid-area:rmap}.e-gear{grid-area:gear}
-.e-order dl{display:grid;gap:10px}
+.e-order dl{flex:1;display:grid;gap:10px;align-content:space-between}
 .e-order dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:baseline}
 .e-order dt{font-size:14px;color:var(--c-white)}
 .e-order dd{font-size:18px;font-weight:700;line-height:1.4}
@@ -388,8 +388,6 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 .e-circle strong{max-width:100%;overflow-wrap:anywhere;font-size:clamp(13px,11cqi,25px);line-height:1.3;margin-bottom:4px}
 .e-circle span{font-size:clamp(13px,12cqi,25px);line-height:1.45}
 .e-circle em{font-style:normal;font-size:.72em;font-weight:700}
-.e-pick{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:var(--c-deep);border-radius:12px;padding:10px 12px;font-size:14px}
-.e-pick[hidden]{display:none}
 .e-map.picking{outline:3px solid var(--c-green);outline-offset:2px}
 .e-map.picking .e-real,.e-map.picking .e-real *{cursor:crosshair!important}
 .e-place{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
@@ -430,7 +428,6 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 .e-decide + button{margin-top:0}
 .e-decide button{margin:0;min-height:56px;border-radius:18px;font-size:17px;border:3px solid transparent}
 .e-decide .yes{background:var(--c-green)}.e-decide .no{background:var(--c-green)}
-.e-decide button[aria-pressed=true]{border-color:var(--c-white)}
 .e-decide.picked button[aria-pressed=false]{opacity:.5}
 .e-erinfo > button:disabled{background:var(--c-deep);cursor:default}
 .e-decide button:disabled{cursor:default}
@@ -454,7 +451,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
   .e-view{padding:12px 12px 28px;gap:12px}
   .views button{white-space:normal;line-height:1.25}
   .views button span{display:block;font-size:11.5px}
-  .e-ready{grid-template-columns:minmax(0,1fr);grid-template-areas:"order" "rmap" "gear" "go" "foot"}
+  .e-ready{grid-template-columns:minmax(0,1fr);grid-template-areas:"rmap" "order" "gear" "go" "foot"}
   .e-rmap .e-map{flex:none;height:420px}
   .e-rmap .leaflet-control-zoom{display:none}
   .e-rmap .e-map{flex:none;min-height:0}
@@ -486,9 +483,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(
 .e-view .e-bubble button{color:var(--c-deep)!important}
 .e-gobox button.gone{background:var(--c-deep);border:2px solid var(--c-green);color:var(--c-white)}
 .e-decide .no{background:var(--c-white);color:var(--c-deep)}
-.e-decide button[aria-pressed=true]{border-color:var(--c-deep);outline:3px solid var(--c-white)}
 .e-dialbtn:disabled,.e-phone .e-send:disabled,.e-erinfo > button:disabled{background:var(--c-deep);border:2px dashed var(--c-green);color:var(--c-white)}
-.e-suspect,.e-pick,.e-askbox{border:1px solid var(--c-green)}
+.e-suspect,.e-askbox{border:1px solid var(--c-green)}
 .e-level,.e-list button em,.e-lift em.bad{background:var(--c-white);color:var(--c-deep)}
 .e-level.calm,.e-lift em.mid,.e-list button em.no,.e-apilist em{background:var(--c-deep);color:var(--c-white);box-shadow:inset 0 0 0 1px var(--c-white)}
 .e-lift em.ok,.e-list button em.ok{background:var(--c-green);color:var(--c-deep)}
@@ -516,7 +512,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(
 .views button[aria-pressed=true],.e-view .e-chips button[aria-pressed=true],.e-view .e-form button[type=submit],.e-view #apiNow,.e-view .e-gobox button:not(.gone),.e-view .e-action,.e-view .e-dialbtn,.e-view .e-decide .yes,.e-view .e-keys button[aria-pressed=true]{--tint:rgba(61,220,132,.24);border-color:rgba(61,220,132,.9)}
 .e-view .e-decide .no{--tint:rgba(255,255,255,.2)}
 .e-view .e-chips button,.e-view .e-gobox button,.e-view .e-action,.e-view .e-dialbtn,.e-view .e-decide button{border-radius:99px}
-.e-view .e-decide button[aria-pressed=true]{outline:3px solid var(--c-white)}
 .e-view .e-dialbtn:disabled,.e-view .e-action:disabled,.e-view .e-erinfo > button:disabled{--tint:rgba(255,255,255,.04);border:1.5px dashed rgba(255,255,255,.5);box-shadow:none}
 .e-view .e-bubble button{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%),rgba(61,220,132,.4);border:1.5px solid var(--c-green);border-radius:99px;box-shadow:inset 0 1px 1px var(--c-white)}
 /* 배경: 숲에 비친 빛을 흐리게 본 느낌. 세 가지 색을 투명하게 겹쳐서 만듦 */
@@ -532,8 +527,8 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
 .mark{background:none}
 .views{background:rgba(6,59,44,.4);border-color:rgba(255,255,255,.28)}
 .e-card,.e-count,.e-list button{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%),rgba(6,59,44,.6);border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 10px 30px rgba(6,59,44,.35);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
-.e-circle,.e-screen,.e-form input,.e-form select,.e-gearlist button,.e-suspect,.e-pick,.e-askbox{background-color:rgba(6,59,44,.5)}
-.e-screen,.e-form input,.e-form select,.e-gearlist button,.e-suspect,.e-pick,.e-askbox,.e-apilist li,.e-vitals div:not(.hi){border-color:rgba(255,255,255,.28)}
+.e-circle,.e-screen,.e-form input,.e-form select,.e-gearlist button,.e-suspect,.e-askbox{background-color:rgba(6,59,44,.5)}
+.e-screen,.e-form input,.e-form select,.e-gearlist button,.e-suspect,.e-askbox,.e-apilist li,.e-vitals div:not(.hi){border-color:rgba(255,255,255,.28)}
 .e-form option{background:var(--c-deep);color:var(--c-white)}
 .e-gearlist button[aria-pressed=true]{border-color:var(--c-green)}
 .e-list button[aria-pressed=true]{background:var(--c-green);border-color:var(--c-green)}
@@ -589,6 +584,11 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
 @media (max-width:899px){.e-near{white-space:normal;width:max-content;max-width:158px}}
 .e-near.right,.e-near.left{top:50%;bottom:auto;left:38px;transform:translateY(-50%)}
 .e-near.left{left:auto;right:38px}
+/* 지도 위 1·2·3 버튼: 지도가 흐리게 비치는 유리 */
+.e-pin.tap{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--pin) var(--see),transparent)!important;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 1.5px rgba(6,59,44,.55),0 4px 12px rgba(6,59,44,.35),inset 0 1px 1px rgba(255,255,255,.7);-webkit-backdrop-filter:blur(5px) saturate(1.3);backdrop-filter:blur(5px) saturate(1.3);width:36px;height:36px;margin:-2px;font-weight:800;font-size:15px}
+/* 지도 칸의 빈 곳을 지도로 채움 (PC) */
+@media (min-width:900px){.e-mapcard .e-map{flex:1 0 340px;height:auto}}
+.e-circle{cursor:pointer}.e-circle:focus-visible{outline:3px solid var(--c-green);outline-offset:3px}
 </style>
 </head>
 <body data-view="ready" data-tab="app" data-level="good" class="night">
@@ -620,6 +620,11 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
 
 <!-- ① 구급대 화면 -->
 <div class="e-view e-ready" id="readyView">
+  <section class="e-card e-rmap">
+    <div class="e-head"><h2>현장까지 가는 길</h2><span class="e-sub">예상 거리·시간은 가상</span></div>
+    <div class="e-map" id="readyMap"></div>
+    <p class="e-note">🚑는 우리 구급차, <b>!</b>는 환자가 있는 현장입니다. <b>!</b>를 누르면 승강기 정보가 열리고 닫힙니다.</p>
+  </section>
   <section class="e-card e-order sev-high">
     <div class="e-head"><h2>출동 지령</h2><span class="e-level">긴급 출동</span></div>
     <dl>
@@ -631,11 +636,6 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
       <div><dt>예상 도착</dt><dd>출동 후 약 6분</dd></div>
       <div><dt id="timerLabel">지령 후 경과</dt><dd class="e-timer" id="readyTimer">00:00</dd></div>
     </dl>
-  </section>
-  <section class="e-card e-rmap">
-    <div class="e-head"><h2>현장까지 가는 길</h2><span class="e-sub">예상 거리·시간은 가상</span></div>
-    <div class="e-map" id="readyMap"></div>
-    <p class="e-note">🚑는 우리 구급차, <b>!</b>는 환자가 있는 현장입니다. <b>!</b>를 누르면 승강기 정보가 열리고 닫힙니다.</p>
   </section>
   <section class="e-card e-gear">
     <div class="e-head"><h2>출동 전 장비 점검</h2><span class="e-level calm" id="gearCount" aria-live="polite"></span></div>
@@ -656,7 +656,6 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
 <div class="e-view e-medic" id="medicView">
   <section class="e-card e-mapcard">
     <div class="e-head"><h2>주변 대학병원 지도</h2><div class="e-chips" id="rangeChips" role="group" aria-label="병원 탐색 범위"></div></div>
-    <div class="e-pick" id="pickBox" hidden><span id="pickNote" aria-live="polite"></span><div class="e-chips" id="quick" role="group" aria-label="구급차 위치 바로 고르기"></div></div>
     <div class="e-map" id="medicMap"></div>
     <p class="e-note">숫자는 1·2·3순위 병원이고, 누르면 그 병원까지 가는 길을 안내해요. 초록 바탕 🚑는 우리 구급차, 흰 바탕 🚑는 다른 구급차입니다.</p>
   </section>
@@ -1442,7 +1441,6 @@ let sort = 'move', range = 9999, symptoms = new Set(SYMPTOMS), calling = false, 
 let ranked = [];
 /* 구급차 위치와 병원까지의 이동시간. 처음에는 거리로 계산해 두고, 도로 시간을 받으면 바꿈 */
 const PLACES = [['mine','내 위치'], ['pick','임의 지정']];
-const QUICK = [['송파',ME], ['강남',[37.4979,127.0276]], ['종로',[37.5720,126.9860]], ['마포',[37.5560,126.9230]]];   // 임의 지정에서 바로 고르는 곳
 let here = ME, place = 'mine';   // 내 위치를 확인하기 전에는 시연 위치(송파)에서 시작
 /* 직선거리의 1.4배를 간다고 가정. 속도는 시내 시속 25km, 30km 넘게 떨어지면 고속도로를 고려해 시속 70km */
 const byDistance = pos => { const km = distance(here, pos); return Math.max(1, Math.round(km * 1.4 / (km > 30 ? 70 : 25) * 60)); };
@@ -1489,7 +1487,7 @@ function drawMap(id, points, pad = 36){
   m.markers.forEach(x => x.remove());
   if (box.offsetWidth) m.map.resize();
   m.fit();   // 표시를 올리기 전에 지도 중심을 먼저 정함
-  m.markers = points.map(p => m.map.marker(p.pos, `<div class="e-pin${p.onTap ? ' tap' : ''}" style="background:${p.color};color:${p.ink || '#fff'}">${p.mark}${p.extra || ''}</div>`, p.extra ? '' : p.label, p.onTap));
+  m.markers = points.map(p => m.map.marker(p.pos, `<div class="e-pin${p.onTap ? ' tap' : ''}" style="--pin:${p.color};--see:${p.ink === WHITE ? 78 : 58}%;background:${p.color};color:${p.ink || '#fff'}">${p.mark}${p.extra || ''}</div>`, p.extra ? '' : p.label, p.onTap));
 }
 
 /* ── ⓪ 구급대 화면(출동전) ── */
@@ -1615,7 +1613,6 @@ const chips = (box, items, on, pick) => {
 let redrawMap = false;
 function medic(){
   chips('placeChips', PLACES, v => v === place, v => { place = v; medic(); v === 'mine' ? findMe() : startPick(); });
-  el('pickBox').hidden = place !== 'pick';
   el('medicMap').classList.toggle('picking', place === 'pick');
   chips('rangeChips', RANGES, v => +v === range, v => { range = +v; reset(); });
   chips('sortChips', Object.entries(SORTS).map(([k, s]) => [k, s.label]), v => v === sort, v => { sort = v; reset(); });
@@ -1689,6 +1686,17 @@ const nearTag = h => `<span class="e-near${tagUp(h) ? ' up' : ''}">가장 가까
 let guide = null;   // 누른 병원의 hpid
 const guided = () => ranked.find(h => h.hpid === guide) || null;
 function guideTo(h){ guide = h.hpid; redrawMap = true; setTimeout(renderRanks); }
+/* 추천 병원 칸을 눌러도 같은 경로 안내. 지도가 화면 밖이면 지도로 이동 */
+function guideCard(e){
+  const card = e.target.closest('.e-circle') || document.elementFromPoint(e.clientX, e.clientY)?.closest('.e-circle');
+  const h = card && ranked[card.dataset.n];
+  if (!h) return;
+  guideTo(h);
+  const map = el('medicMap').getBoundingClientRect(), top = document.querySelector('.top').getBoundingClientRect().bottom;
+  if (map.top < top || map.bottom > innerHeight) document.querySelector('.e-mapcard').scrollIntoView({block:'center', behavior:'smooth'});
+}
+el('circles').onclick = guideCard;
+el('circles').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); guideCard(e); } };
 /* 경로 선을 따라 잰 거리(km) */
 const roadKm = h => [here, ...(h.path || []), h.pos].reduce((sum, p, i, all) => i ? sum + distance(all[i - 1], p) : 0, 0);
 const guideTag = h => `<span class="e-near${tagUp(h) ? ' up' : ''}">${ranked.indexOf(h) + 1}순위 경로 안내<b>${h.name.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)}</b>${h.path ? '도로' : '직선'} ${roadKm(h).toFixed(1)}km · 이동 ${mins(h.move)}${h.road ? '' : ' 추정'}</span>`;
@@ -1744,8 +1752,10 @@ function drawRoutes(){
 function renderRanks(){
   const before = ranked.map(h => h.id).join();
   ranked = HOSP.filter(h => h.move <= range).sort(SORTS[sort].cmp);
-  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds > 0 ? h.beds : h.beds <= 0 && h.beds !== null ? `${h.beds} <em>과밀</em>` : `<em>${bedText(h)}</em>`}</span><span>이동 ${mins(h.move)}${h.road ? '' : ' <em>추정</em>'}</span><span>대기 ${h.wait}분 <em>추정</em></span>${h.depts.length ? `<small>${h.depts.join(' · ')}</small>` : ''}</div>`).join('')
+  const held = document.activeElement?.closest?.('#circles .e-circle')?.dataset.n;   // 새로 그려도 키보드 위치 유지
+  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" role="button" tabindex="0" data-n="${i}" aria-label="${i + 1}순위 ${h.name.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)} 가는 길을 지도에서 보기" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds > 0 ? h.beds : h.beds <= 0 && h.beds !== null ? `${h.beds} <em>과밀</em>` : `<em>${bedText(h)}</em>`}</span><span>이동 ${mins(h.move)}${h.road ? '' : ' <em>추정</em>'}</span><span>대기 ${h.wait}분 <em>추정</em></span>${h.depts.length ? `<small>${h.depts.join(' · ')}</small>` : ''}</div>`).join('')
     || '<p class="e-sub">이 범위 안에는 병원이 없어요. 탐색 범위를 넓혀 주세요.</p>';
+  if (held) document.querySelector(`#circles [data-n="${held}"]`)?.focus({preventScroll:true});
 
   el('keys').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => {
     const h = ranked[n - 1];
@@ -1813,7 +1823,6 @@ function recommend(){
   el('scoreList').innerHTML = now.map(h => `<li><b>${h.name} ${mins(h.score.total)}</b> = 이동 ${mins(h.score.move)}${h.score.road ? '' : '(거리 추정)'} + 대기 ${h.score.wait}분(${h.score.beds == null ? '병상 정보 없음' : `남은 병상 ${h.score.beds}`})</li>`).join('');
   el('bestNote').textContent = `종합 추천: ${clock(Date.now())} 계산 · 5분마다 다시 계산` + (known && sort === 'best' && old !== now[0] ? ` · 1순위가 ${old.name}에서 ${now[0].name}(으)로 바뀜` : '');
   rerank();
-  if (place === 'pick' && ranked[0]) el('pickNote').textContent = `지금 1순위: ${ranked[0].name} (이동 ${mins(ranked[0].move)} + 대기 ${ranked[0].wait}분). 다시 누르면 위치가 바뀌어요. 바로 고르기:`;
 }
 async function loadRoute(moved){
   const run = ++routeRun, note = el('moveNote');
@@ -1867,16 +1876,13 @@ function findMe(){
     e => fail(e.code === 1 ? '위치 사용이 허용되지 않았어요.' : '위치를 찾지 못했어요.'),
     {enableHighAccuracy:true, timeout:8000, maximumAge:60000});
 }
-/* 임의 지정: 지도를 누르거나 빠른 버튼으로 구급차 위치를 정함 */
+/* 임의 지정: 지도를 눌러 구급차 위치를 정함 */
 function startPick(){
   findRun++;
   el('placeNote').textContent = '지도에서 구급차 위치를 눌러 주세요.';
-  el('pickNote').textContent = '지도를 누르면 구급차가 그곳으로 옮겨져요. 바로 고르기:';
   document.querySelector('.e-mapcard').scrollIntoView({block:'center', behavior:'smooth'});
   loadRoute();
 }
-el('quick').innerHTML = QUICK.map(([name], i) => `<button type="button" data-i="${i}">${name}</button>`).join('');
-el('quick').querySelectorAll('button').forEach(b => b.onclick = () => moveTo('pick', QUICK[b.dataset.i][1]));
 
 function reset(){
   clearTimeout(callTimer); calling = false; pick = 0;
@@ -1911,8 +1917,7 @@ function deliver(h, message){
   patients = patients.filter(p => !p.fresh);
   patients.push({id:'new', fresh:true, title:'새 환자 (M/60대)', eta:h.move, info:'', ai:'', pos:here, done:!!old?.done, answer:old?.answer === 'yes' ? 'yes' : ''});   // 거절한 병원에 다시 보내면 새로 답을 받음
   selected = 'new';
-  el('callStatus').innerHTML = `${h.name} ${message}<br><button type="button" class="e-action" id="toEr">병원 화면에서 확인</button>`;
-  el('toEr').onclick = () => go('er');
+  el('callStatus').textContent = `${h.name} ${message}`;
   er();
 }
 el('sendInfo').onclick = () => { if (!calling && ranked[pick - 1]) deliver(ranked[pick - 1], '환자 정보 전송 완료 (가상)'); };
@@ -1955,6 +1960,7 @@ function vitalList([bp, hr, temp, spo2, sugar, mind, note]){
   return `<dl class="e-vitals">${rows.map(([k, v, hi]) => `<div${hi ? ' class="hi"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
 
+let pressedAt = 0, cancelledAt = 0;   // 병원 화면에서 마지막으로 누른 때, 취소한 때
 function er(){
   const host = chosen || HOSP[0];
   /* 구급대 화면의 환자 정보를 그대로 가져와 보여줌 */
@@ -1973,7 +1979,21 @@ function er(){
   el('inCount').textContent = patients.filter(p => p.answer !== 'no').length;   // 거절한 환자는 오지 않으므로 뺌
   el('bedCount').textContent = beds;
   el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${mins(p.eta)} 뒤 도착</b><span>${p.info}</span><span class="e-vline">${p.vitals.join('/')}</span>${p.ai ?`<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.answer === 'yes' ? '<em class="ok">승인됨</em>' : p.answer === 'no' ? '<em class="no">거절됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
-  el('erList').querySelectorAll('button').forEach(b => b.onclick = () => { selected = b.dataset.p === 'new' ? 'new' : +b.dataset.p; er(); });
+  el('erList').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const id = b.dataset.p === 'new' ? 'new' : +b.dataset.p;
+    if (id === cur.id && cur.answer === 'yes' && !cur.done) return unapprove();   // 승인된 환자를 한 번 더 누르면 승인 취소
+    if (id !== cur.id) pressedAt = Date.now();
+    selected = id; er();
+  });
+  /* 승인 취소: 승인 전으로 되돌리고, 배정한 병상이 있으면 돌려놓음. 방금 누른 직후(0.6초)의 두 번 누름은 무시 */
+  const unapprove = () => {
+    if (Date.now() - pressedAt < 600) return;
+    if (cur.done) beds++;
+    cur.done = false; cur.answer = ''; cancelledAt = Date.now();
+    if (cur.fresh && !calling) el('callStatus').textContent = `${host.name} 승인 취소 (가상) · 다시 승인을 기다리거나 다른 번호를 골라 보내세요`;
+    er();
+    el('erDetail').querySelector('[data-answer=yes]').focus({preventScroll:true});
+  };
   /* 지도 자리: 선택한 환자 정보. 구급대 화면에서 보낸 환자는 생체신호까지 표시 */
   const body = cur.fresh
     ? `<dl class="e-vitals">${document.querySelector('.e-patient .e-vitals').innerHTML}</dl>
@@ -1988,17 +2008,25 @@ function er(){
       <button type="button" class="yes" data-answer="yes" aria-pressed="${cur.answer === 'yes'}" ${cur.done ? 'disabled' : ''}>${cur.answer === 'yes' ? '승인됨' : '승인'}</button>
       <button type="button" class="no" data-answer="no" aria-pressed="${cur.answer === 'no'}" ${cur.done ? 'disabled' : ''}>${cur.answer === 'no' ? '거절됨' : '거절'}</button>
     </div>
-    <button type="button" id="assign" ${cur.done || !beds || cur.answer !== 'yes' ? 'disabled' : ''}>${cur.done ? '병상 배정 완료' : cur.answer === 'no' ? '거절한 환자입니다' : !beds ? '남은 병상 없음' : cur.answer === 'yes' ? '병상 배정하기' : '병상 배정하기 (승인 후 가능)'}</button>`;
+    <button type="button" id="assign" ${!cur.done && (!beds || cur.answer !== 'yes') ? 'disabled' : ''}>${cur.done ? '승인 취소' : cur.answer === 'no' ? '거절한 환자입니다' : !beds ? '남은 병상 없음' : cur.answer === 'yes' ? '병상 배정하기' : '병상 배정하기 (승인 후 가능)'}</button>`;
   /* 승인·거절: 병상을 배정하기 전까지는 바꿀 수 있음. 구급대가 보낸 환자면 구급대 화면에도 알림 */
   el('erDetail').querySelectorAll('[data-answer]').forEach(b => b.onclick = () => {
-    cur.answer = b.dataset.answer;
+    if (b.dataset.answer === 'yes' && cur.answer === 'yes') return unapprove();
+    if (b.dataset.answer === 'yes' && Date.now() - cancelledAt < 600) return;   // 취소하자마자 다시 승인되는 것을 막음
+    cur.answer = b.dataset.answer; pressedAt = Date.now();
     if (cur.fresh && !calling) el('callStatus').textContent = cur.answer === 'yes'
       ? `${host.name} 승인 (가상) · 이 병원으로 이송하세요`
       : `${host.name} 거절 (가상) · 다른 번호를 골라 다시 보내세요`;
     er();
     el('erDetail').querySelector(`[data-answer=${cur.answer}]`).focus({preventScroll:true});
   });
-  el('assign').onclick = () => { cur.done = true; beds--; er(); };
+  /* 배정하면 같은 버튼이 '승인 취소'로 바뀜. 취소하면 병상을 돌려놓고 승인 전으로 되돌림 */
+  el('assign').onclick = () => {
+    if (cur.done) return unapprove();
+    cur.done = true; pressedAt = Date.now(); beds--; er();
+    el('assign').focus({preventScroll:true});
+  };
+
 }
 
 function go(view){
