@@ -357,7 +357,15 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 .e-circle strong{font-size:clamp(13px,11cqi,25px);line-height:1.3;margin-bottom:4px}
 .e-circle span{font-size:clamp(13px,12cqi,25px);line-height:1.45}
 .e-circle em{font-style:normal;font-size:.72em;font-weight:700}
-#rankNote{margin-top:10px}
+.e-pick{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#1f3156;border-radius:12px;padding:10px 12px;font-size:14px}
+.e-pick[hidden]{display:none}
+.e-map.picking{outline:3px solid #6b9cf5;outline-offset:2px}
+.e-map.picking .e-real,.e-map.picking .e-real *{cursor:crosshair!important}
+.e-place{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.e-notes{display:grid;gap:4px;margin-top:6px}
+.e-notes summary{cursor:pointer;padding:6px 0;font-weight:700;color:#d5e1f3}
+.e-notes ol{list-style:none;display:grid;gap:4px;margin-bottom:6px}
+.e-notes li{display:block}.e-notes li b{color:#e8eef8}
 .e-circle small{font-size:clamp(12px,8cqi,17px);line-height:1.4;margin-top:4px}
 .sev-high{border:3px solid #ff6b72!important}
 .sev-mid{border:3px solid #f2bd57!important}
@@ -496,6 +504,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 <div class="e-view e-medic" id="medicView">
   <section class="e-card e-mapcard">
     <div class="e-head"><h2>주변 대학병원 지도</h2><div class="e-chips" id="rangeChips" role="group" aria-label="병원 탐색 범위"></div></div>
+    <div class="e-pick" id="pickBox" hidden><span id="pickNote" aria-live="polite"></span><div class="e-chips" id="quick" role="group" aria-label="구급차 위치 바로 고르기"></div></div>
     <div class="e-map" id="medicMap"></div>
     <p class="e-note">초록·빨강·흰색 숫자는 1·2·3순위 병원, 🚑는 우리 구급차, 회색 🚑는 다른 구급차입니다.</p>
   </section>
@@ -529,8 +538,17 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 
   <section class="e-card e-ranks">
     <div class="e-head"><h2>추천 병원 1·2·3순위</h2><div class="e-chips" id="sortChips" role="group" aria-label="순위 기준"></div></div>
+    <div class="e-place"><span class="e-sub">우리 구급차 위치</span><div class="e-chips" id="placeChips" role="group" aria-label="우리 구급차 위치"></div><span class="e-sub" id="placeNote" aria-live="polite"></span></div>
     <div class="e-circles" id="circles"></div>
-    <p class="e-note" id="rankNote">실시간 병상수를 불러오는 중… · 이동·대기 시간은 가상</p>
+    <div class="e-notes">
+      <p class="e-note" id="bestNote" aria-live="polite">종합 추천을 계산하는 중…</p>
+      <p class="e-note" id="moveNote">이동시간: 거리로 계산한 추정값</p>
+      <p class="e-note" id="rankNote">실시간 병상수를 불러오는 중…</p>
+      <details class="e-note"><summary>추천 계산 보기</summary>
+        <ol id="scoreList"></ol>
+        <p>이동시간과 추정 대기시간을 더해 짧은 순서로 추천합니다. 추정 대기시간: 남은 병상 10개 이상 5분, 5~9개 10분, 3~4개 20분, 1~2개 30분, 0~-4개 60분, -5개 이하 90분, 정보 없음 40분. 팀이 정한 가정이며 실제 대기시간이 아닙니다. '내 위치'는 저장하지 않고 약 100m 단위로 줄여 이동시간 조회에만 씁니다.</p>
+      </details>
+    </div>
   </section>
 
   <section class="e-card e-phone">
@@ -560,7 +578,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
     <ul class="e-apilist" id="apiList"></ul>
     <p class="e-note">키는 파일이나 브라우저에 저장하지 않고 공공데이터포털에만 보냅니다. 새로고침하면 지워집니다. 이 칸이나 추천 병원이 화면에 보일 때만 새로 조회합니다. 병원이 입력한 시각이 바뀌어야 숫자가 달라집니다. 가용 병상이 0 이하이면 '과밀'로 표시합니다.</p>
   </section>
-  <p class="e-foot">병원 이름은 화면 설계를 위한 예시입니다. 추천 병원의 병상수와 공공데이터 조회 칸만 실제 값이고, 이동·대기 시간, 진료 정보, 환자 정보는 모두 <b>가상</b>이며 실제 병원 상황이 아닙니다.</p>
+  <p class="e-foot">병원 이름은 화면 설계를 위한 예시입니다. 병상수는 공공데이터, 이동시간은 카카오 길찾기(안 되면 거리 추정) 값이고 대기시간은 병상수로 추정한 값입니다. 진료 정보, 환자 정보, 임의로 지정한 구급차 위치는 <b>가상</b>이며 실제 병원 상황이 아닙니다.</p>
 </div>
 
 <!-- ② 병원 응급실 화면 -->
@@ -934,6 +952,7 @@ function kakaoKit(){
           m.setBounds(bounds, pad, pad, pad, pad);
         },
         resize(){ m.relayout(); },
+        onTap(f){ kakao.maps.event.addListener(m, 'click', e => f([e.latLng.getLat(), e.latLng.getLng()])); },
         marker(pos, html, title, onClick){
           const el = document.createElement('div');
           el.innerHTML = html;
@@ -972,6 +991,7 @@ function leafletKit(){
         /* animate:false — 창 크기가 바뀔 때 경로 선과 병원 표시가 어긋나 보이지 않게 함 */
         fit(points, pad){ m.fitBounds(L.latLngBounds(points), {padding:[pad, pad], animate:false}); },
         resize(){ m.invalidateSize(); },
+        onTap(f){ m.on('click', e => f([e.latlng.lat, e.latlng.lng])); },
         marker(pos, html, title, onClick){
           const marker = L.marker(pos, {icon:L.divIcon({className:'', html, iconSize:[32, 32]}), title}).addTo(m);
           if (onClick) marker.on('click', onClick);
@@ -1227,29 +1247,46 @@ if (/^https?:$/.test(location.protocol)){
 </script>
 
 <script>
-/* ── 스케치 화면(구급대 · 병원). 추천 병원 병상 수(공공데이터)만 실제, 나머지 수치는 가상 ── */
+/* ── 스케치 화면(구급대 · 병원). 병상 수는 공공데이터, 이동시간은 길찾기 또는 거리 추정, 대기시간은 병상 수로 추정, 나머지는 가상 ── */
 (() => {
 const el = id => document.getElementById(id);
 const COLORS = ['#35c48b', '#ff6b72', '#e8eef8'];
 const ME = [37.5150,127.1000];
 const OTHERS = [[37.5480,127.0720],[37.5630,127.0150]];   // 다른 구급차
 const HOSP = [
-  {id:'asan',  name:'서울아산병원',         move:9,  wait:30, beds:undefined, hpid:'A1100009', depts:['신경과','신경외과','뇌졸중센터'], pos:[37.5267,127.1083]},
-  {id:'anam',  name:'고려대학교 안암병원', move:40, wait:20, beds:undefined, hpid:'A1100008', depts:['신경과','신경외과'],             pos:[37.5871,127.0265]},
-  {id:'snu',   name:'서울대학교병원',       move:50, wait:30, beds:undefined, hpid:'A1100017', depts:['신경과','뇌졸중센터'],           pos:[37.5797,126.9990]}
+  {id:'asan',  name:'서울아산병원',         beds:undefined, hpid:'A1100009', depts:['신경과','신경외과','뇌졸중센터'], pos:[37.5267,127.1083]},
+  {id:'anam',  name:'고려대학교 안암병원', beds:undefined, hpid:'A1100008', depts:['신경과','신경외과'],             pos:[37.5871,127.0265]},
+  {id:'snu',   name:'서울대학교병원',       beds:undefined, hpid:'A1100017', depts:['신경과','뇌졸중센터'],           pos:[37.5797,126.9990]}
 ];
 const NEED = ['신경과','신경외과','뇌졸중센터'];
+/* 대기시간 추정: 남은 응급실 병상이 적을수록 길게 잡음. 아래 분 값은 팀이 정한 가정이며 실제 측정값이 아님 */
+const WAIT_RULE = [[10, 5], [5, 10], [3, 20], [1, 30], [-4, 60]];   // [남은 병상이 이 수 이상, 대기 분]
+const WAIT_WORST = 90, WAIT_UNKNOWN = 40;                          // 병상 -5 이하(심한 과밀), 병상 정보 없음
+const waitOf = beds => beds == null ? WAIT_UNKNOWN : (WAIT_RULE.find(([min]) => beds >= min) || [0, WAIT_WORST])[1];
 const SORTS = {
+  best:{label:'종합 추천', cmp:(a, b) => a.score.total - b.score.total || (b.score.beds ?? -999) - (a.score.beds ?? -999) || a.move - b.move},
   move:{label:'예상 도착(거리순)', cmp:(a, b) => a.move - b.move},
   wait:{label:'대기시간', cmp:(a, b) => a.wait - b.wait || a.move - b.move},
   beds:{label:'병상수', cmp:(a, b) => (b.beds ?? -999) - (a.beds ?? -999) || a.move - b.move},
 };
-const RANGES = [[99,'전체'], [45,'45분 이내'], [15,'15분 이내']];
+const RANGES = [[9999,'전체'], [45,'45분 이내'], [15,'15분 이내']];
 const SYMPTOMS = ['고혈압','호흡불규칙','산소포화도 저하','언어장애','편마비'];
 const match = h => h.depts.filter(d => NEED.includes(d)).length;
 
-let sort = 'move', range = 99, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null, pick = 0;
+let sort = 'best', range = 9999, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null, pick = 0;
 let ranked = [];
+/* 구급차 위치와 병원까지의 이동시간. 처음에는 거리로 계산해 두고, 도로 시간을 받으면 바꿈 */
+const PLACES = [['mine','내 위치'], ['pick','임의 지정']];
+const QUICK = [['송파',ME], ['강남',[37.4979,127.0276]], ['종로',[37.5720,126.9860]], ['마포',[37.5560,126.9230]]];   // 임의 지정에서 바로 고르는 곳
+let here = ME, place = 'mine';   // 내 위치를 확인하기 전에는 시연 위치(송파)에서 시작
+/* 직선거리의 1.4배를 간다고 가정. 속도는 시내 시속 25km, 30km 넘게 떨어지면 고속도로를 고려해 시속 70km */
+const byDistance = pos => { const km = distance(here, pos); return Math.max(1, Math.round(km * 1.4 / (km > 30 ? 70 : 25) * 60)); };
+const mins = m => m < 120 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+function useDistance(){ HOSP.forEach(h => { h.move = byDistance(h.pos); h.road = false; }); }
+/* 종합 점수 = 이동시간 + 추정 대기시간. 낮을수록 먼저 추천. 5분마다(또는 구급차 위치가 바뀔 때) 다시 계산 */
+function scoreAll(){ HOSP.forEach(h => { h.score = {move:h.move, road:h.road, beds:h.beds, wait:waitOf(h.beds), total:h.move + waitOf(h.beds)}; }); }
+HOSP.forEach(h => { h.wait = waitOf(h.beds); });
+useDistance(); scoreAll();
 /* 병상 수(h.beds)는 공공데이터 실제 값. undefined = 아직 조회 전, null = 병원이 공개하지 않음 */
 const bedText = h => h.beds === undefined ? '조회 중' : h.beds === null ? '정보 없음' : h.beds + (h.beds <= 0 ? ' (과밀)' : '');
 
@@ -1280,6 +1317,7 @@ function drawMap(id, points){
   if (!m.map){
     m.map = mapKit.create(box.querySelector('.e-real'), () => box.classList.add('live'));
     m.markers = [];
+    if (id === 'medicMap') m.map.onTap(pos => { if (place === 'pick') moveTo('pick', pos); });   // '임의 지정'일 때만 누른 곳으로 옮김
     m.fit = () => m.map.fit(m.points.map(p => p.pos), 36);
     new ResizeObserver(() => { if (box.offsetWidth){ m.map.resize(); m.fit(); } }).observe(box);
   }
@@ -1335,6 +1373,9 @@ const chips = (box, items, on, pick) => {
 
 let redrawMap = false;
 function medic(){
+  chips('placeChips', PLACES, v => v === place, v => { place = v; medic(); v === 'mine' ? findMe() : startPick(); });
+  el('pickBox').hidden = place !== 'pick';
+  el('medicMap').classList.toggle('picking', place === 'pick');
   chips('rangeChips', RANGES, v => +v === range, v => { range = +v; reset(); });
   chips('sortChips', Object.entries(SORTS).map(([k, s]) => [k, s.label]), v => v === sort, v => { sort = v; reset(); });
   chips('symptoms', SYMPTOMS.map(s => [s, s]), v => symptoms.has(v), v => { symptoms.has(v) ? symptoms.delete(v) : symptoms.add(v); medic(); er(); });
@@ -1361,7 +1402,7 @@ function medic(){
 function renderRanks(){
   const before = ranked.map(h => h.id).join();
   ranked = HOSP.filter(h => h.move <= range).sort(SORTS[sort].cmp);
-  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds > 0 ? h.beds : h.beds <= 0 && h.beds !== null ? `${h.beds} <em>과밀</em>` : `<em>${bedText(h)}</em>`}</span><span>이동 ${h.move}분</span><span>대기 ${h.wait}분</span><small>${h.depts.join(' · ')}</small></div>`).join('')
+  el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>병상수 ${h.beds > 0 ? h.beds : h.beds <= 0 && h.beds !== null ? `${h.beds} <em>과밀</em>` : `<em>${bedText(h)}</em>`}</span><span>이동 ${mins(h.move)}${h.road ? '' : ' <em>추정</em>'}</span><span>대기 ${h.wait}분 <em>추정</em></span><small>${h.depts.join(' · ')}</small></div>`).join('')
     || '<p class="e-sub">이 범위 안에는 병원이 없어요. 탐색 범위를 넓혀 주세요.</p>';
 
   el('keys').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => {
@@ -1382,7 +1423,7 @@ function renderRanks(){
   if (before === ranked.map(h => h.id).join() && maps.medicMap?.points.length && !redrawMap) return;   // 순위가 그대로면 지도는 두기
   redrawMap = false;
   drawMap('medicMap', [
-    {pos:ME, color:'#3570dc', mark:'🚑', label:'우리 구급차', above:false},
+    {pos:here, color:'#3570dc', mark:'🚑', label:'우리 구급차', above:false},
     ...OTHERS.map((pos, i) => ({pos, color:'#6b7a92', mark:'🚑', label:`다른 구급차 ${i + 1}`})),
     ...ranked.map((h, i) => ({pos:h.pos, color:COLORS[i], ink:'#0e1726', mark:i + 1, label:h.name, above:h.id === 'asan'}))
   ]);
@@ -1391,20 +1432,102 @@ function renderRanks(){
 /* 공공데이터(서울) 조회 결과를 추천 병원에 반영. 순위가 바뀌어도 고른 병원은 유지 */
 function updateRanks(items){
   let changed = false;
+  const first = HOSP.some(h => h.beds === undefined);
   for (const h of HOSP){
     const item = items.find(i => i.querySelector('hpid')?.textContent.trim() === h.hpid);
     const raw = item?.querySelector('hvec')?.textContent.trim();
     const beds = raw ? Number(raw) : null;
-    if (h.beds !== beds){ h.beds = beds; changed = true; }
+    if (h.beds !== beds){ h.beds = beds; h.wait = waitOf(beds); changed = true; }
   }
-  el('rankNote').textContent = `병상수만 실시간 (국립중앙의료원) · ${new Date().toLocaleTimeString('ko-KR', {hour12:false})} 조회 · 이동·대기 시간은 가상`;
-  if (!changed) return;
+  el('rankNote').textContent = `병상수: 실시간 (국립중앙의료원) · ${new Date().toLocaleTimeString('ko-KR', {hour12:false})} 조회 · 대기시간은 남은 병상수로 추정`;
+  if (first) recommend();
+  else if (changed) rerank();
+}
+
+/* 순위를 다시 매기고 화면을 새로 그림. 전화 칸에서 고른 병원은 순위가 바뀌어도 유지 */
+function rerank(){
   const picked = ranked[pick - 1];
   pick = 0;
   const next = HOSP.filter(h => h.move <= range).sort(SORTS[sort].cmp);
   if (picked) pick = next.indexOf(picked) + 1;
+  if (picked && !pick && !calling) el('callStatus').textContent = '고른 병원이 탐색 범위를 벗어났어요. 번호를 다시 골라 주세요';
   renderRanks();
+  er();
 }
+
+/* ── 추천 다시 계산: 5분마다, 구급차 위치가 바뀔 때, 도로 시간이 도착했을 때 ── */
+const EVERY = 5 * 60 * 1000;
+let routeRun = 0, routeAt = 0, findRun = 0;
+const clock = t => new Date(t).toLocaleTimeString('ko-KR', {hour12:false, hour:'2-digit', minute:'2-digit'});
+function recommend(){
+  const best = () => [...HOSP].sort(SORTS.best.cmp);
+  const old = best()[0], known = old.score.beds !== undefined;   // 병상수를 받기 전의 임시 순위와는 비교하지 않음
+  scoreAll();
+  const now = best();
+  el('scoreList').innerHTML = now.map(h => `<li><b>${h.name} ${mins(h.score.total)}</b> = 이동 ${mins(h.score.move)}${h.score.road ? '' : '(거리 추정)'} + 대기 ${h.score.wait}분(${h.score.beds == null ? '병상 정보 없음' : `남은 병상 ${h.score.beds}`})</li>`).join('');
+  el('bestNote').textContent = `종합 추천: ${clock(Date.now())} 계산 · 5분마다 다시 계산` + (known && old !== now[0] ? ` · 1순위가 ${old.name}에서 ${now[0].name}(으)로 바뀜` : '');
+  if (place === 'pick') el('pickNote').textContent = `지금 1순위: ${now[0].name} (이동 ${mins(now[0].move)} + 대기 ${now[0].score.wait}분). 다시 누르면 위치가 바뀌어요. 바로 고르기:`;
+  rerank();
+}
+async function loadRoute(moved){
+  const run = ++routeRun, note = el('moveNote');
+  routeAt = Date.now();
+  if (moved){ useDistance(); redrawMap = true; recommend(); }
+  note.textContent = '이동시간: 도로 시간을 조회하는 중…';
+  let minutes = {};
+  try{
+    const res = await fetch(`${BEDS_SERVER}/api/route?lat=${here[0].toFixed(3)}&lng=${here[1].toFixed(3)}`, {cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(9000)});
+    if (res.ok) minutes = (await res.json()).minutes || {};
+  }catch(err){ /* 조회가 막히면 아래에서 거리로 계산 */ }
+  if (run !== routeRun) return;   // 그사이 위치가 또 바뀌면 버림
+  useDistance();
+  HOSP.forEach(h => { if (Number.isFinite(minutes[h.id])){ h.move = minutes[h.id]; h.road = true; } });
+  const got = HOSP.filter(h => h.road).length;
+  note.textContent = got === HOSP.length ? `이동시간: 실제 도로 기준 (카카오 길찾기, 일반 차량) · ${clock(Date.now())} 조회`
+    : got ? '이동시간: 실제 도로 기준. \'추정\' 표시가 있는 병원은 조회가 안 돼 거리로 계산'
+    : '이동시간: 도로 조회가 안 돼 거리로 계산한 추정값';
+  recommend();
+}
+/* 출동후 화면을 보고 있을 때만, 마지막 계산에서 5분이 지났으면 다시 조회 */
+function keepFresh(){
+  if (document.body.dataset.view === 'medic' && !document.hidden && Date.now() - routeAt >= EVERY) place === 'mine' ? findMe() : loadRoute();
+}
+setInterval(keepFresh, 5000);
+document.addEventListener('visibilitychange', keepFresh);
+
+const near = () => Math.min(...HOSP.map(h => distance(here, h.pos)));
+function moveTo(id, pos){
+  findRun++;
+  const next = pos.map(v => +v.toFixed(3)), moved = distance(here, next) > .3;
+  place = id; here = next;
+  redrawMap = true;
+  medic();
+  const far = near() > 60 ? ` 추천 병원(서울)과 ${Math.round(near())}km 떨어져 있어요. '임의 지정'으로 서울 위치를 정해 볼 수 있어요.` : '';
+  el('placeNote').textContent = (id === 'mine' ? '내 위치 기준으로 계산하고 있어요.' : '임의로 지정한 위치 기준으로 계산하고 있어요.') + far;
+  loadRoute(moved);
+}
+/* 기본: 휴대폰·PC의 위치 데이터. 찾지 못하면 직전 위치(처음에는 시연 위치)로 계산 */
+function findMe(){
+  const run = ++findRun, note = el('placeNote');
+  routeAt = Date.now();
+  const fail = why => { if (run !== findRun) return; note.textContent = `${why} ${here === ME ? '시연 위치(송파)' : '직전 위치'} 기준으로 계산해요. '임의 지정'으로 바꿀 수 있어요.`; loadRoute(); };
+  if (!navigator.geolocation) return fail('이 브라우저는 위치 기능이 없어요.');
+  note.textContent = '내 위치를 확인하는 중… 위치 허용을 눌러 주세요.';
+  navigator.geolocation.getCurrentPosition(
+    p => { if (run === findRun) moveTo('mine', [p.coords.latitude, p.coords.longitude]); },
+    e => fail(e.code === 1 ? '위치 사용이 허용되지 않았어요.' : '위치를 찾지 못했어요.'),
+    {enableHighAccuracy:true, timeout:8000, maximumAge:60000});
+}
+/* 임의 지정: 지도를 누르거나 빠른 버튼으로 구급차 위치를 정함 */
+function startPick(){
+  findRun++;
+  el('placeNote').textContent = '지도에서 구급차 위치를 눌러 주세요.';
+  el('pickNote').textContent = '지도를 누르면 구급차가 그곳으로 옮겨져요. 바로 고르기:';
+  document.querySelector('.e-mapcard').scrollIntoView({block:'center', behavior:'smooth'});
+  loadRoute();
+}
+el('quick').innerHTML = QUICK.map(([name], i) => `<button type="button" data-i="${i}">${name}</button>`).join('');
+el('quick').querySelectorAll('button').forEach(b => b.onclick = () => moveTo('pick', QUICK[b.dataset.i][1]));
 
 function reset(){
   clearTimeout(callTimer); calling = false; pick = 0;
@@ -1427,7 +1550,7 @@ el('askBox').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
       : `언어장애·편마비가 선택되지 않아 '주의'로 표시했어요. 혈압 190/110, 산소포화도 94%는 계속 확인이 필요해요.`,
     check: '증상이 시작된 시각(마지막으로 정상이던 시각), 혈당, 기도·호흡·산소포화도, 복용 중인 약(특히 피를 묽게 하는 약)을 확인하세요.',
     where: top
-      ? `지금 순위 기준으로는 ${top.name}이 1순위예요. 이동 ${top.move}분, 대기 ${top.wait}분, 실시간 병상 수는 ${bedText(top)}입니다. 전화로 수용 여부를 확인하세요.`
+      ? `지금 순위 기준으로는 ${top.name}이 1순위예요. 이동 ${mins(top.move)}, 추정 대기 ${top.wait}분, 실시간 병상 수는 ${bedText(top)}입니다. 전화로 수용 여부를 확인하세요.`
       : '지금 탐색 범위 안에는 병원이 없어요. 범위를 넓혀 주세요.'
   }[b.dataset.q];
 });
@@ -1437,7 +1560,7 @@ function deliver(h, message){
   const old = chosen === h ? patients.find(p => p.fresh) : null;
   chosen = h;
   patients = patients.filter(p => !p.fresh);
-  patients.push({id:'new', fresh:true, title:'새 환자 (M/60대)', eta:h.move, info:'', ai:'', pos:ME, done:!!old?.done, answer:old?.answer === 'yes' ? 'yes' : ''});   // 거절한 병원에 다시 보내면 새로 답을 받음
+  patients.push({id:'new', fresh:true, title:'새 환자 (M/60대)', eta:h.move, info:'', ai:'', pos:here, done:!!old?.done, answer:old?.answer === 'yes' ? 'yes' : ''});   // 거절한 병원에 다시 보내면 새로 답을 받음
   selected = 'new';
   el('callStatus').innerHTML = `${h.name} ${message}<br><button type="button" class="e-action" id="toEr">병원 화면에서 확인</button>`;
   el('toEr').onclick = () => go('er');
@@ -1489,6 +1612,7 @@ function er(){
   const sent = patients.find(p => p.fresh);
   const list_ = [...symptoms].join(', ') || '선택된 증상 없음';
   if (sent){
+    sent.eta = host.move;
     sent.info = list_;
     sent.ai = symptoms.has('언어장애') || symptoms.has('편마비') ? 'AI - 뇌졸중 의심' : '';
     sent.sev = sent.ai ? 'high' : 'mid';
@@ -1499,7 +1623,7 @@ function er(){
   el('erTitle').textContent = `${host.name} 응급실`;
   el('inCount').textContent = patients.filter(p => p.answer !== 'no').length;   // 거절한 환자는 오지 않으므로 뺌
   el('bedCount').textContent = beds;
-  el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${p.eta}분 뒤 도착</b><span>${p.info}</span><span class="e-vline">${p.vitals.join('/')}</span>${p.ai ?`<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.answer === 'yes' ? '<em class="ok">승인됨</em>' : p.answer === 'no' ? '<em class="no">거절됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
+  el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${mins(p.eta)} 뒤 도착</b><span>${p.info}</span><span class="e-vline">${p.vitals.join('/')}</span>${p.ai ?`<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.answer === 'yes' ? '<em class="ok">승인됨</em>' : p.answer === 'no' ? '<em class="no">거절됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
   el('erList').querySelectorAll('button').forEach(b => b.onclick = () => { selected = b.dataset.p === 'new' ? 'new' : +b.dataset.p; er(); });
   /* 지도 자리: 선택한 환자 정보. 구급대 화면에서 보낸 환자는 생체신호까지 표시 */
   const body = cur.fresh
@@ -1510,7 +1634,7 @@ function er(){
   panel.classList.toggle('sev-high', cur.sev === 'high');
   panel.classList.toggle('sev-mid', cur.sev === 'mid');
   el('erDetail').innerHTML = `<div class="e-head"><h3>${cur.title}</h3><span class="e-level${cur.sev === 'mid' ? ' calm' : ''}">${cur.sev === 'high' ? '긴급' : '주의'}</span></div>
-    <p class="e-sub">${host.name} · ${cur.eta}분 뒤 도착</p>${body}
+    <p class="e-sub">${host.name} · ${mins(cur.eta)} 뒤 도착</p>${body}
     <div class="e-decide${cur.answer ? ' picked' : ''}" role="group" aria-label="환자 수용 여부">
       <button type="button" class="yes" data-answer="yes" aria-pressed="${cur.answer === 'yes'}" ${cur.done ? 'disabled' : ''}>${cur.answer === 'yes' ? '승인됨' : '승인'}</button>
       <button type="button" class="no" data-answer="no" aria-pressed="${cur.answer === 'no'}" ${cur.done ? 'disabled' : ''}>${cur.answer === 'no' ? '거절됨' : '거절'}</button>
@@ -1532,6 +1656,7 @@ function go(view){
   document.body.dataset.view = view;
   document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === view));
   scrollTo(0, 0);
+  keepFresh();
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 
