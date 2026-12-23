@@ -308,7 +308,11 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 .e-apilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;max-height:420px;overflow:auto;list-style:none}
 .e-apilist li{border:1px solid #2b3b57;border-radius:12px;padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere}
 .e-apilist strong{display:block;font-size:15px}
-.e-apilist b{font-size:20px}
+.e-apilist b{font-size:24px}
+.e-apilist b.free{color:#4fd1a0}.e-apilist b.full{color:#ff858b}
+.e-apilist em{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;border-radius:99px;padding:1px 8px;background:#2b3b57}
+.e-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6b7a92;margin-right:8px}
+.e-dot.on{background:#35c48b}
 .e-chips{display:flex;flex-wrap:wrap;gap:6px}
 .e-chips button{border:1px solid #2b3b57;background:none;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;min-height:34px}
 .e-chips button[aria-pressed=true]{background:#3570dc;border-color:#3570dc;color:#fff}
@@ -331,13 +335,33 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 .e-suspect b{display:block;font-size:17px}
 .e-circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:10px}
 .e-circle{position:relative;aspect-ratio:1;max-width:220px;width:100%;justify-self:center;border-radius:50%;border:4px solid var(--c);background:#111d31;display:grid;place-content:center;justify-items:center;text-align:center;padding:12px;line-height:1.45;font-size:14px}
-.e-circle i{position:absolute;top:-4px;left:0;font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--c);color:#0e1726;font-weight:700;font-size:18px;display:grid;place-items:center}
+.e-circle i{position:absolute;top:-8px;left:2px;font-style:normal;color:#6b9cf5;font-weight:700;font-size:30px;line-height:1}
+.e-circle strong,.e-circle span{color:var(--c)}
 .e-circle strong{font-size:16px;line-height:1.3}
+.sev-high{border:3px solid #ff6b72!important}
+.sev-mid{border:3px solid #f2bd57!important}
+.e-patient .e-vitals{display:block;font-size:15px}
+.e-patient .e-vitals div{display:flex;gap:8px;align-items:baseline;border:0;border-radius:0;background:none;padding:1px 0}
+.e-patient .e-vitals dt{font-size:15px;color:#c4d2e8}
+.e-patient .e-vitals dd{font-size:16px}
+.e-ask{border:2px solid #5d79a8;background:#111d31;border-radius:12px;min-height:46px;font-weight:700;margin-top:auto}
+.e-askbox{display:grid;gap:8px;background:#111d31;border-radius:12px;padding:12px;font-size:14px}
+.e-askbox[hidden]{display:none}
+.e-dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.e-bedlist{list-style:none;display:grid;gap:10px}
+.e-bedlist li{display:flex;gap:10px;align-items:center}
+.e-bedlist i{font-style:normal;font-weight:700;font-size:24px;color:#6b9cf5;background:none;width:auto;height:auto;min-width:16px;display:block;margin:0;padding:0}
+.e-bedlist li i{background:none!important;color:#6b9cf5!important}
+.e-bedlist b{width:48px;height:48px;border-radius:50%;border:3px solid var(--c);display:grid;place-items:center;font-size:17px}
+.e-pad{display:grid;gap:10px;min-width:0}
+.e-dialbtn{border:0;background:#1f8a63;border-radius:12px;min-height:46px;font-weight:700;letter-spacing:.14em}
+.e-dialbtn:disabled{background:#2b3b57;cursor:default}
 .e-circle.off{opacity:.45}
 .e-screen{background:#0b1322;border:1px solid #2b3b57;border-radius:12px;padding:12px;text-align:center;font-weight:700;min-height:74px;display:grid;place-content:center}
 .e-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:260px;width:100%;margin:0 auto}
-.e-keys button{aspect-ratio:1.5;border:2px solid #2b3b57;background:#111d31;border-radius:14px;font-size:20px;font-weight:700}
-.e-keys button[data-rank]{border-color:var(--c);border-width:4px}
+.e-keys button{aspect-ratio:1;max-width:64px;width:100%;justify-self:center;border:3px solid transparent;background:none;border-radius:50%;font-size:20px;font-weight:700}
+.e-keys button[data-rank]{border-color:var(--c)}
+.e-keys button[aria-pressed=true]{background:var(--c);color:#0e1726}
 .e-keys button:disabled{opacity:.4;cursor:default}
 
 .e-er{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"big list" "counts list" "foot foot";align-items:start}
@@ -355,6 +379,7 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 .e-list{display:grid;gap:12px;min-width:0}
 .e-list button{text-align:left;background:#17233a;border:2px solid #2b3b57;border-radius:16px;padding:13px 16px;min-width:0}
 .e-list button b{display:block;font-size:15px}
+.e-list button .e-vline{font-size:12px;color:#a4b5cf;overflow-wrap:anywhere}
 .e-list button span{display:block;font-size:13.5px;color:#c4d2e8}
 .e-list button em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px;border-radius:99px;padding:1px 9px;background:#3b1d27;color:#ff9ba0}
 .e-list button em.ok{background:#12332d;color:#4fd1a0}
@@ -371,7 +396,7 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
   .e-circles{gap:6px}
   .e-circle{font-size:12px;padding:6px;line-height:1.35;border-width:3px}
   .e-circle strong{font-size:12.5px}
-  .e-circle i{width:26px;height:26px;font-size:14px}
+  .e-circle i{font-size:22px}
   .e-counts{gap:10px;flex-wrap:nowrap}
   .e-count{border-radius:32px}
   .e-count b{font-size:44px}
@@ -380,7 +405,7 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
   .e-circles{grid-template-columns:minmax(0,1fr)}
   .e-circle{aspect-ratio:auto;max-width:none;border-radius:18px;padding:12px 12px 12px 48px;justify-items:start;text-align:left;font-size:14px}
   .e-circle strong{font-size:16px}
-  .e-circle i{top:12px;left:10px;width:30px;height:30px}
+  .e-circle i{top:14px;left:18px;font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -427,13 +452,23 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
       <div><dt>체온</dt><dd>37.2</dd></div>
       <div class="hi"><dt>산소포화도</dt><dd>94%</dd></div>
       <div class="hi"><dt>혈당</dt><dd>145<small>mg/dL</small></dd></div>
-      <div class="hi"><dt>호흡수</dt><dd>160</dd></div>
       <div><dt>의식</dt><dd>명료</dd></div>
+      <div><dt>복용 중인 약</dt><dd>없음</dd></div>
     </dl>
     <h3>증상 <small>누르면 켜고 끌 수 있어요</small></h3>
     <div class="e-chips" id="symptoms"></div>
     <h3>유사 병명 <small>AI 참고용, 진단 아님</small></h3>
     <p class="e-suspect" id="suspect" aria-live="polite"></p>
+    <button type="button" class="e-ask" id="askOpen" aria-expanded="false" aria-controls="askBox">AI에게 물어보세요!</button>
+    <div class="e-askbox" id="askBox" hidden>
+      <div class="e-chips">
+        <button type="button" data-q="why">왜 이렇게 판단했나요?</button>
+        <button type="button" data-q="check">무엇을 더 확인하나요?</button>
+        <button type="button" data-q="where">어느 병원이 좋나요?</button>
+      </div>
+      <p id="askAnswer" aria-live="polite">질문을 골라 주세요.</p>
+      <small>미리 정한 규칙으로 답하는 시연 기능입니다. 진단이 아닙니다.</small>
+    </div>
   </section>
 
   <section class="e-card e-ranks">
@@ -443,21 +478,30 @@ body[data-view=medic] .e-medic,body[data-view=er] .e-er{display:grid}
 
   <section class="e-card e-phone">
     <div class="e-head"><h2>유관병원 전화 연결</h2><span class="e-sub">번호 = 병원 순위</span></div>
-    <p class="e-screen" id="callStatus" aria-live="polite">1·2·3 중 하나를 누르세요</p>
-    <div class="e-keys" id="keys"></div>
+    <p class="e-screen" id="callStatus" aria-live="polite">1·2·3 중 번호를 고르고 DIAL을 누르세요</p>
+    <div class="e-dial">
+      <ol class="e-bedlist" id="bedList" aria-label="순위별 병상 수"></ol>
+      <div class="e-pad">
+        <button type="button" class="e-dialbtn" id="dial" disabled>DIAL</button>
+        <div class="e-keys" id="keys"></div>
+      </div>
+    </div>
     <p class="e-note">시연용 가상 통화입니다. 실제 병원으로 전화가 걸리지 않습니다.</p>
   </section>
   <section class="e-card e-api">
-    <div class="e-head"><h2>실시간 응급실 병상 (공공데이터)</h2><span class="e-sub">국립중앙의료원 · 이 칸만 실제 데이터</span></div>
-    <form class="e-form" id="apiForm" autocomplete="off">
+    <div class="e-head"><h2><span class="e-dot" id="apiDot" aria-hidden="true"></span>실시간 응급실 병상 (공공데이터)</h2><span class="e-sub">국립중앙의료원 · 이 칸만 실제 데이터</span></div>
+    <div class="e-form">
       <input type="password" id="apiKey" placeholder="공공데이터포털 서비스키 입력" aria-label="공공데이터포털 서비스키" autocomplete="off" spellcheck="false">
       <select id="apiRegion" aria-label="지역 선택"></select>
-      <button type="submit" id="apiGo">조회</button>
-      <button type="button" id="apiClear">키 지우기</button>
-    </form>
-    <p class="e-note">키는 파일이나 브라우저 저장소에 저장하지 않고, 조회할 때 공공데이터포털(apis.data.go.kr)에만 보냅니다. 새로고침하면 지워집니다. 공용 PC에서는 사용 후 <b>키 지우기</b>를 누르세요.</p>
-    <p id="apiStatus" role="status">키를 입력하고 조회를 누르세요.</p>
+      <select id="apiEvery" aria-label="갱신 간격">
+        <option value="3">3초마다</option><option value="10">10초마다</option><option value="30">30초마다</option><option value="60">1분마다</option>
+      </select>
+      <button type="button" id="apiNow" style="background:#3570dc;border-color:#3570dc">조회</button>
+      <button type="button" id="apiToggle">정지</button>
+    </div>
+    <p id="apiStatus">서비스키를 입력하고 조회를 누르세요.</p>
     <ul class="e-apilist" id="apiList"></ul>
+    <p class="e-note">키는 파일이나 브라우저에 저장하지 않고 공공데이터포털에만 보냅니다. 새로고침하면 지워집니다. 이 칸이 화면에 보일 때만 새로 조회합니다. 병원이 입력한 시각이 바뀌어야 숫자가 달라집니다. 가용 병상이 0 이하이면 '과밀'로 표시합니다.</p>
   </section>
   <p class="e-foot">병원 이름은 화면 설계를 위한 예시입니다. 공공데이터 조회 칸을 뺀 이동·대기 시간, 병상 수, 진료 정보, 환자 정보는 모두 <b>가상</b>이며 실제 병원 상황이 아닙니다.</p>
 </div>
@@ -1142,13 +1186,12 @@ const SORTS = {
   move:{label:'예상 도착(거리순)', cmp:(a, b) => a.move - b.move},
   wait:{label:'대기시간', cmp:(a, b) => a.wait - b.wait || a.move - b.move},
   beds:{label:'병상수', cmp:(a, b) => b.beds - a.beds || a.move - b.move},
-  dept:{label:'전문진료과목', cmp:(a, b) => match(b) - match(a) || a.move - b.move}
 };
 const RANGES = [[99,'전체'], [45,'45분 이내'], [15,'15분 이내']];
 const SYMPTOMS = ['고혈압','호흡불규칙','산소포화도 저하','언어장애','편마비'];
 const match = h => h.depts.filter(d => NEED.includes(d)).length;
 
-let sort = 'move', range = 99, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null;
+let sort = 'move', range = 99, symptoms = new Set(SYMPTOMS), calling = false, callTimer = null, chosen = null, pick = 0;
 let ranked = [];
 
 /* ── 지도: 웹 주소에서는 실제 지도, 그 밖에는 좌표를 그대로 옮긴 그림 지도 ── */
@@ -1204,6 +1247,11 @@ function medic(){
   const stroke = speech || side;
   el('triage').textContent = stroke ? '자동분류: 긴급' : '자동분류: 주의';
   el('triage').classList.toggle('calm', !stroke);
+  /* 중증도에 따라 환자정보창 테두리 색: 긴급 빨강, 주의 주황 */
+  const card = document.querySelector('.e-patient');
+  card.classList.toggle('sev-high', stroke);
+  card.classList.toggle('sev-mid', !stroke);
+  el('askAnswer').textContent = '질문을 골라 주세요.';
   el('suspect').innerHTML = speech && side
     ? '<b>뇌졸중 의심</b>함께 살펴볼 병명: 일과성 허혈발작, 뇌출혈, 저혈당'
     : stroke ? '<b>뇌졸중 가능성</b>증상 발생 시각과 반대쪽 팔·다리 힘을 다시 확인하세요'
@@ -1212,11 +1260,20 @@ function medic(){
   el('circles').innerHTML = ranked.map((h, i) => `<div class="e-circle" style="--c:${COLORS[i]}"><i>${i + 1}</i><strong>${h.name}</strong><span>이동 ${h.move}분</span><span>대기 ${h.wait}분</span><span>병상수 ${h.beds}</span><small>${h.depts.join(' · ')}</small></div>`).join('')
     || '<p class="e-sub">이 범위 안에는 병원이 없어요. 탐색 범위를 넓혀 주세요.</p>';
 
+  el('bedList').innerHTML = ranked.map((h, i) => `<li style="--c:${COLORS[i]}" aria-label="${i + 1}순위 ${h.name} 병상 ${h.beds}"><i>${i + 1}</i><b>${h.beds}</b></li>`).join('');
   el('keys').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => {
     const h = ranked[n - 1];
-    return `<button type="button" ${h ? `data-rank="${n}" style="--c:${COLORS[n - 1]}" aria-label="${n}번 ${h.name} 전화"` : 'disabled'}>${n}</button>`;
+    return `<button type="button" ${h ? `data-rank="${n}" style="--c:${COLORS[n - 1]}" aria-pressed="${n === pick}" aria-label="${n}번 ${h.name} 선택"` : 'disabled'}>${n}</button>`;
   }).join('');
-  el('keys').querySelectorAll('[data-rank]').forEach(b => b.onclick = () => call(ranked[b.dataset.rank - 1]));
+  el('keys').querySelectorAll('[data-rank]').forEach(b => b.onclick = () => {
+    if (calling) return;
+    pick = +b.dataset.rank;
+    el('keys').querySelectorAll('[data-rank]').forEach(k => k.setAttribute('aria-pressed', k === b));
+    el('callStatus').textContent = `${ranked[pick - 1].name} 선택 · DIAL을 누르세요`;
+    el('dial').disabled = false;
+  });
+  el('dial').disabled = !ranked[pick - 1];
+  el('dial').onclick = () => { if (ranked[pick - 1]) call(ranked[pick - 1]); };
 
   drawMap('medicMap', [
     {pos:ME, color:'#3570dc', mark:'🚑', label:'우리 구급차', above:false},
@@ -1226,10 +1283,30 @@ function medic(){
 }
 
 function reset(){
-  clearTimeout(callTimer); calling = false;
-  el('callStatus').textContent = '1·2·3 중 하나를 누르세요';
+  clearTimeout(callTimer); calling = false; pick = 0;
+  el('callStatus').textContent = '1·2·3 중 번호를 고르고 DIAL을 누르세요';
   medic();
 }
+
+/* 'AI에게 물어보세요': 미리 정한 규칙으로 답함 (외부 AI를 부르지 않음) */
+el('askOpen').onclick = () => {
+  const box = el('askBox');
+  box.hidden = !box.hidden;
+  el('askOpen').setAttribute('aria-expanded', !box.hidden);
+};
+el('askBox').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+  const stroke = symptoms.has('언어장애') || symptoms.has('편마비');
+  const top = ranked[0];
+  el('askAnswer').textContent = {
+    why: stroke
+      ? `선택된 증상(${[...symptoms].join(', ')}) 가운데 언어장애·편마비는 뇌졸중에서 흔히 보이는 증상이라 '긴급'으로 표시했어요.`
+      : `언어장애·편마비가 선택되지 않아 '주의'로 표시했어요. 혈압 190/110, 산소포화도 94%는 계속 확인이 필요해요.`,
+    check: '증상이 시작된 시각(마지막으로 정상이던 시각), 혈당, 기도·호흡·산소포화도, 복용 중인 약(특히 피를 묽게 하는 약)을 확인하세요.',
+    where: top
+      ? `지금 순위 기준으로는 ${top.name}이 1순위예요. 이동 ${top.move}분, 대기 ${top.wait}분, 병상 ${top.beds}개입니다. 전화로 수용 여부를 확인하세요.`
+      : '지금 탐색 범위 안에는 병원이 없어요. 범위를 넓혀 주세요.'
+  }[b.dataset.q];
+});
 
 function call(h){
   if (calling) return;
@@ -1249,13 +1326,29 @@ function call(h){
 
 /* ── ② 병원 화면 ── */
 let patients = [
-  {id:1, title:'환자1 (M/50대)', eta:3,  info:'언어장애, 편마비, 산소포화도 저하', ai:'AI - 뇌졸중 의심', off:[0.012,-0.010]},
-  {id:2, title:'환자2 (F/30대)', eta:5,  info:'34주 임산부, 출혈 발생', off:[-0.016,0.015]},
-  {id:3, title:'환자3 (M/20대)', eta:10, info:'T/A 환자, 다리 골절', off:[0.030,0.028]},
-  {id:4, title:'환자4 (M/30대)', eta:10, info:'T/A 환자, 두부 외상', off:[-0.022,-0.034]},
-  {id:5, title:'환자5 (M/60대)', eta:12, info:'T/A 환자, 경추 외상', off:[0.008,0.046]}
+  {id:1, title:'환자1 (M/50대)', eta:3,  info:'언어장애, 편마비, 산소포화도 저하', ai:'AI - 뇌졸중 의심', sev:'high', vitals:['190-110','102','37.2','94','145','명료']},
+  {id:2, title:'환자2 (F/30대)', eta:5,  info:'34주 임산부, 출혈 발생', sev:'high', vitals:['110-70','85','36.5','97','130','혼미']},
+  {id:3, title:'환자3 (M/20대)', eta:10, info:'T/A 환자, 다리 골절', sev:'mid', vitals:['110-70','108','36.5','97','112','명료','심한 통증']},
+  {id:4, title:'환자4 (M/30대)', eta:10, info:'T/A 환자, 두부 외상', sev:'high', vitals:['145-90','58','36.5','94','118','기면','의식 저하']},
+  {id:5, title:'환자5 (M/60대)', eta:12, info:'T/A 환자, 경추 외상', sev:'high', vitals:['90-60','52','36.2','93','110','명료','심한 통증']}
 ];
 let selected = 1, beds = 7;
+const NEW_VITALS = ['190-110','102','37.2','94','145','명료'];
+
+/* 생체신호 묶음: 정상 범위를 벗어난 값은 빨갛게 */
+function vitalList([bp, hr, temp, spo2, sugar, mind, note]){
+  const [sys] = bp.split('-').map(Number);
+  const rows = [
+    ['혈압', bp.replace('-', '/'), sys >= 140 || sys <= 90],
+    ['맥박', hr, hr > 100 || hr < 60],
+    ['체온', temp, temp >= 37.5],
+    ['산소포화도', spo2 + '%', spo2 < 95],
+    ['혈당', sugar + '<small>mg/dL</small>', sugar >= 140],
+    ['의식', mind, mind !== '명료'],
+    ...(note ? [['특이사항', note, true]] : [])
+  ];
+  return `<dl class="e-vitals">${rows.map(([k, v, hi]) => `<div${hi ? ' class="hi"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
 
 function er(){
   const host = chosen || HOSP[0];
@@ -1265,21 +1358,25 @@ function er(){
   if (sent){
     sent.info = list_;
     sent.ai = symptoms.has('언어장애') || symptoms.has('편마비') ? 'AI - 뇌졸중 의심' : '';
+    sent.sev = sent.ai ? 'high' : 'mid';
+    sent.vitals = NEW_VITALS;
   }
   const list = [...patients].sort((a, b) => a.eta - b.eta);
   const cur = patients.find(p => p.id === selected) || list[0];
   el('erTitle').textContent = `${host.name} 응급실`;
   el('inCount').textContent = patients.length;
   el('bedCount').textContent = beds;
-  el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${p.eta}분 뒤 도착</b><span>${p.info}</span>${p.ai ? `<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
+  el('erList').innerHTML = list.map(p => `<button type="button" data-p="${p.id}" aria-pressed="${p.id === cur.id}"><b>${p.title} - ${p.eta}분 뒤 도착</b><span>${p.info}</span><span class="e-vline">${p.vitals.join('/')}</span>${p.ai ?`<span>${p.ai}</span>` : ''}${p.done ? '<em class="ok">병상 배정됨</em>' : p.fresh ? '<em>방금 연결</em>' : ''}</button>`).join('');
   el('erList').querySelectorAll('button').forEach(b => b.onclick = () => { selected = b.dataset.p === 'new' ? 'new' : +b.dataset.p; er(); });
   /* 지도 자리: 선택한 환자 정보. 구급대 화면에서 보낸 환자는 생체신호까지 표시 */
   const body = cur.fresh
     ? `<dl class="e-vitals">${document.querySelector('.e-patient .e-vitals').innerHTML}</dl>
        <p class="e-symptoms"><b>증상</b> ${cur.info}</p><p class="e-suspect">${el('suspect').innerHTML}</p>`
-    : `<p class="e-symptoms"><b>증상·상태</b> ${cur.info}</p>${cur.ai ? `<p class="e-suspect"><b>${cur.ai}</b>참고용이며 진단이 아닙니다</p>` : ''}
-       <p class="e-sub">이 환자의 생체신호는 아직 받지 않았어요.</p>`;
-  el('erDetail').innerHTML = `<div class="e-head"><h3>${cur.title}</h3>${cur.fresh ? `<span class="${el('triage').className}">${el('triage').textContent}</span>` : ''}</div>
+    : `${vitalList(cur.vitals)}<p class="e-symptoms"><b>증상·상태</b> ${cur.info}</p>${cur.ai ? `<p class="e-suspect"><b>${cur.ai}</b>참고용이며 진단이 아닙니다</p>` : ''}`;
+  const panel = document.querySelector('.e-erbig');
+  panel.classList.toggle('sev-high', cur.sev === 'high');
+  panel.classList.toggle('sev-mid', cur.sev === 'mid');
+  el('erDetail').innerHTML = `<div class="e-head"><h3>${cur.title}</h3><span class="e-level${cur.sev === 'mid' ? ' calm' : ''}">${cur.sev === 'high' ? '긴급' : '주의'}</span></div>
     <p class="e-sub">${host.name} · ${cur.eta}분 뒤 도착</p>${body}
     <button type="button" id="assign" ${cur.done || !beds ? 'disabled' : ''}>${cur.done ? '병상 배정 완료' : beds ? '병상 배정하기' : '남은 병상 없음'}</button>`;
   el('assign').onclick = () => { cur.done = true; beds--; er(); };
@@ -1292,65 +1389,102 @@ function go(view){
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 
-/* ── 공공데이터: 응급실 실시간 가용병상. 키는 코드에 넣지 않고 화면에서 입력받음 ── */
+/* ── 공공데이터: 응급실 실시간 가용병상 ──
+   키는 코드에 넣지 않고 화면에서 입력받음. 저장하지 않으며 새로고침하면 지워짐 */
 const API = 'https://apis.data.go.kr/B552657/ErmctInfoInqireService/getEmrrmRltmUsefulSckbdInfoInqire';
 el('apiRegion').innerHTML = ['서울특별시','부산광역시','대구광역시','인천광역시','광주광역시','대전광역시','울산광역시','세종특별자치시','경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전라남도','경상북도','경상남도','제주특별자치도']
   .map(r => `<option>${r}</option>`).join('');
-let apiRun = 0;   // '키 지우기' 뒤에 늦게 도착한 응답은 버림
+
+let apiOn = true, apiSeen = false, apiRun = 0, apiBusy = false, apiTimer = null, apiCalls = 0;
+let apiPrev = new Map();   // 병원별 직전 병상 수 (변화 표시용)
 
 function hospitalRow(item){
   const get = tag => item.querySelector(tag)?.textContent.trim() || '';
   const yn = v => v === 'Y' ? '가능' : /^N/.test(v) ? '불가' : '정보 없음';
   const li = document.createElement('li');
-  const add = (tag, text) => { const n = document.createElement(tag); n.textContent = text; li.append(n); };
-  const t = get('hvidate');
+  const add = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; li.append(n); };
+  const id = get('hpid'), t = get('hvidate'), raw = get('hvec');
+  const beds = raw === '' ? null : Number(raw), before = apiPrev.get(id);
   add('strong', get('dutyName'));
-  add('span', '응급실 가용 병상 ');
-  add('b', get('hvec') || '정보 없음');
+  add('span', '가용 병상 ');
+  add('b', beds === null ? '정보 없음' : String(beds), beds === null ? '' : beds <= 0 ? 'full' : 'free');
+  if (beds !== null && beds <= 0) add('em', '과밀');
+  if (beds !== null && before !== undefined && before !== beds) add('em', `${beds > before ? '▲' : '▼'} ${Math.abs(beds - before)}`);
   add('div', `CT ${yn(get('hvctayn'))} · MRI ${yn(get('hvmriayn'))} · 혈관조영 ${yn(get('hvangioayn'))}`);
-  if (get('dutyTel3')) add('div', `응급실 ${get('dutyTel3')}`);
-  if (t.length >= 12) add('small', `${+t.slice(4, 6)}월 ${+t.slice(6, 8)}일 ${t.slice(8, 10)}:${t.slice(10, 12)} 기준`);
+  if (get('dutyTel3')) add('div', `대표·응급 전화 ${get('dutyTel3')}`);
+  if (t.length >= 12) add('small', `병원 입력 ${+t.slice(4, 6)}월 ${+t.slice(6, 8)}일 ${t.slice(8, 10)}:${t.slice(10, 12)}`);
+  if (beds !== null) apiPrev.set(id, beds);
   return li;
 }
 
-el('apiForm').onsubmit = async e => {
-  e.preventDefault();
-  const key = el('apiKey').value.trim(), region = el('apiRegion').value, status = el('apiStatus');
-  el('apiList').replaceChildren();
-  if (!key){ status.textContent = '서비스키를 먼저 입력해 주세요.'; return; }
-  const run = ++apiRun;
-  el('apiGo').disabled = true;
-  status.textContent = `${region} 병상 정보를 불러오는 중…`;
+async function loadBeds(){
+  if (apiBusy) return;
+  const key = el('apiKey').value.trim();
+  if (!key){ el('apiStatus').textContent = '서비스키를 입력하고 조회를 누르세요.'; return; }
+  /* 'Encoding' 키(%가 있음)는 그대로, 'Decoding' 키는 변환해서 보냄 */
+  const serviceKey = /%[0-9A-F]{2}/i.test(key) ? key : encodeURIComponent(key);
+  apiBusy = true;
+  const run = apiRun, region = el('apiRegion').value, status = el('apiStatus');
   try{
-    /* 포털의 'Encoding' 키(%가 있음)는 그대로, 'Decoding' 키는 변환해서 보냄 */
-    const serviceKey = /%[0-9A-F]{2}/i.test(key) ? key : encodeURIComponent(key);
+    apiCalls++;
     const res = await fetch(`${API}?serviceKey=${serviceKey}&STAGE1=${encodeURIComponent(region)}&pageNo=1&numOfRows=100`,
       {cache:'no-store', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10000)});
     const xml = new DOMParser().parseFromString(await res.text(), 'text/xml');
     if (run !== apiRun) return;
     const text = tag => xml.querySelector(tag)?.textContent.trim();
     if (!res.ok || text('resultCode') !== '00'){
-      status.textContent = `조회 실패: ${text('returnAuthMsg') || text('resultMsg') || 'HTTP ' + res.status}. 키와 활용신청 승인 상태를 확인해 주세요.`;
+      /* 키 오류나 하루 호출 한도 초과는 되풀이해도 소용없으므로 멈춤 */
+      setLive(false);
+      status.textContent = `조회를 멈췄습니다: ${text('returnAuthMsg') || text('resultMsg') || 'HTTP ' + res.status}. 키 승인 상태와 하루 호출 한도를 확인해 주세요.`;
       return;
     }
     const items = [...xml.querySelectorAll('item')];
     const beds = i => Number(i.querySelector('hvec')?.textContent ?? -999);
     items.sort((a, b) => beds(b) - beds(a));
-    el('apiList').replaceChildren(...items.map(hospitalRow));
-    status.textContent = items.length ? `${region} 응급의료기관 ${items.length}곳 · 가용 병상 많은 순` : `${region}의 조회 결과가 없습니다.`;
+    const list = el('apiList'), top = list.scrollTop;
+    list.replaceChildren(...items.map(hospitalRow));
+    list.scrollTop = top;
+    const free = items.reduce((sum, i) => sum + Math.max(0, beds(i)), 0);
+    status.textContent = items.length
+      ? `${region} ${items.length}곳 · 가용 병상 합계 ${free} · ${new Date().toLocaleTimeString('ko-KR', {hour12:false})} 조회 (이번 접속 ${apiCalls}회)`
+      : `${region}의 조회 결과가 없습니다.`;
   }catch(err){
-    if (run === apiRun) status.textContent = '연결하지 못했습니다. 인터넷 연결을 확인해 주세요. 미리보기 화면에서는 외부 접속이 막힐 수 있어요.';
+    if (run === apiRun) status.textContent = '연결하지 못했습니다. 다음 갱신 때 다시 시도합니다.';
   }finally{
-    if (run === apiRun) el('apiGo').disabled = false;
+    apiBusy = false;
   }
-};
-el('apiClear').onclick = () => {
+}
+
+/* 앞 조회가 끝난 뒤에 다음 조회를 예약해 요청이 겹치지 않게 함 */
+async function tick(){
+  clearTimeout(apiTimer);
+  if (!apiOn) return;
+  if (apiSeen && !document.hidden) await loadBeds();
+  clearTimeout(apiTimer);
+  if (apiOn) apiTimer = setTimeout(tick, el('apiEvery').value * 1000);
+}
+function setLive(on){
+  apiOn = on;
+  el('apiToggle').textContent = on ? '정지' : '다시 시작';
+  el('apiDot').classList.toggle('on', on);
+  if (!on) clearTimeout(apiTimer);
+}
+el('apiToggle').onclick = () => { setLive(!apiOn); if (apiOn) tick(); };
+el('apiNow').onclick = () => { setLive(true); tick(); };
+el('apiEvery').onchange = tick;
+el('apiRegion').onchange = () => {
   apiRun++;
-  el('apiKey').value = '';
+  apiPrev = new Map();
   el('apiList').replaceChildren();
-  el('apiGo').disabled = false;
-  el('apiStatus').textContent = '키를 지웠습니다.';
+  el('apiStatus').textContent = '병상 정보를 불러오는 중…';
+  (async () => { while (apiBusy) await new Promise(f => setTimeout(f, 100)); setLive(true); tick(); })();
 };
+new IntersectionObserver(([entry]) => {
+  const was = apiSeen;
+  apiSeen = entry.isIntersecting;
+  if (apiSeen && !was) tick();
+}).observe(document.querySelector('.e-api'));
+setLive(true);
 
 medic();
 er();
