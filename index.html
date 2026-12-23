@@ -287,7 +287,7 @@ const SCENES = {
 };
 const firstN = n => INFO.map((_, i) => i < n);
 const fromScene = name => ({...SCENES[name], scene:name, view:'A', checks:firstN(SCENES[name].info)});
-let state = fromScene('normal'), voiceOn = false, spoken = '';
+let state = fromScene('normal'), voiceOn = false, spoken = '', replyTimer = null;
 
 /* 병원 한 곳의 점수. B병원은 A병원보다 10분 가깝다고 가정 */
 function evaluate(id){
@@ -315,8 +315,14 @@ function plan(cur, alt){
     ? ['빠진 인계 정보 확인', missing.slice(0, 2).join(', ') + (missing.length > 2 ? ` 외 ${missing.length - 2}개` : '')]
     : ['인계 정보 전달', '5개 항목 모두 확인됨'];
   const usable = alt.equip > 0 && alt.resp !== 'no';
+  if (cur.level !== 'good' && alt.resp === 'ok' && alt.level === 'good') return {verdict:`${alt.name}으로 목적지를 바꾸세요`, acts:[
+    [`${alt.name}으로 목적지 변경`, `${alt.score}점 · 도착 ${alt.eta}분`], handover, ['도착 예정 시간 전달', `${alt.name} 응급실에 알리기`]]};
   if (cur.level === 'good') return {verdict:'바로 이송하세요', acts:[
     [`${cur.name}으로 이송`, `도착 예정 ${cur.eta}분`], handover, ['도착 예정 시간 전달', `${cur.name} 응급실에 알리기`]]};
+  if (cur.level === 'warn' && !usable) return {
+    verdict: cur.resp === 'ok' ? '이송하면서 상황실과 함께 확인하세요' : '수락을 확인하고 상황실에도 알리세요',
+    acts:[cur.resp === 'ok' ? [`${cur.name}으로 이송`, `도착 예정 ${cur.eta}분`] : [`${cur.name} 수락 확인`, `현재 응답: ${RESP[cur.resp][0]}`],
+      handover, ['상황실에 상황 공유', `${alt.name}은 지금 어려움`]]};
   if (cur.level === 'warn') return {
     verdict: cur.resp === 'ok' ? '이송하면서 다음 병원도 준비하세요' : '수락을 확인하고 다음 병원도 준비하세요',
     acts:[cur.resp === 'ok' ? [`${cur.name}으로 이송`, `도착 예정 ${cur.eta}분`] : [`${cur.name} 수락 확인`, `현재 응답: ${RESP[cur.resp][0]}`],
@@ -415,13 +421,25 @@ $('traffic').oninput = e => change({traffic:+e.target.value});
 $('equip').oninput = e => change({['equip' + state.view]:+e.target.value});
 $('info').oninput = e => change({checks:firstN(+e.target.value)});
 document.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => change({['resp' + state.view]:b.dataset.resp}));
-document.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => { state = fromScene(b.dataset.scene); render(); });
-$('other').onclick = () => { state.view = state.view === 'A' ? 'B' : 'A'; render(); };
+document.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => { clearTimeout(replyTimer); $('say').textContent = ''; spoken = ''; state = fromScene(b.dataset.scene); render(); });
+$('other').onclick = () => { $('say').textContent = ''; spoken = ''; state.view = state.view === 'A' ? 'B' : 'A'; render(); };
 $('request').onclick = () => {
   const key = 'resp' + state.view;
   if (state[key] === 'ok') return;
   change({[key]:'wait'});
-  $('say').textContent = `${state.view}병원에 수용 요청을 보낸 것으로 표시했어요. (시연용, 실제 전송 없음)`;
+  const id = state.view;
+  $('say').textContent = `${id}병원에 수용 요청을 보냈어요. 응답을 기다리는 중… (시연용, 실제 전송 없음)`;
+  /* 가상 응답: 검사·처치가 '가능'한 병원만 2초 뒤 수락, 그 밖에는 대기 유지 */
+  clearTimeout(replyTimer);
+  replyTimer = setTimeout(() => {
+    if (state[key] !== 'wait') return;
+    if (state['equip' + id] !== 2){
+      $('say').textContent = `${id}병원은 아직 응답이 없어요. 상황실에도 알려 주세요. (가상)`;
+      return;
+    }
+    $('say').textContent = `${id}병원이 수락했어요. (가상 응답)`;
+    change({[key]:'ok'});
+  }, 2000);
 };
 $('voice').onclick = () => {
   voiceOn = !voiceOn; spoken = '';
