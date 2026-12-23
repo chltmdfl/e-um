@@ -299,7 +299,23 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
 .e-order dt{font-size:14px;color:#a4b5cf}
 .e-order dd{font-size:18px;font-weight:700;line-height:1.4}
 .e-timer{font-variant-numeric:tabular-nums}
-.e-rmap .e-map{flex:1;min-height:300px}
+.e-rmap .e-map{flex:1;min-height:370px}
+.e-rmap .e-pin{position:relative;cursor:pointer}
+.e-bubble{--dx:0px;position:absolute;bottom:42px;left:50%;transform:translateX(calc(-50% + var(--dx)));width:236px;display:grid;gap:5px;background:#fff;color:#14213a;border-radius:14px;padding:11px 13px;text-align:left;font:500 13px/1.4 var(--font);white-space:normal;word-break:keep-all;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:default}
+.e-bubble::after{content:'';position:absolute;left:calc(50% - var(--dx));bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg)}
+.e-view .e-bubble small{color:#51617c;font-weight:600}
+.e-bubble b{font-size:15px}
+.e-bubble b.ok{color:#0f7a52}.e-bubble b.mid{color:#8a5a00}.e-bubble b.bad{color:#b32634}
+.e-bubble button{position:relative;z-index:1;border:0;border-radius:10px;background:#3570dc;color:#fff!important;font:700 13px var(--font);min-height:36px;margin-top:3px;cursor:pointer}
+.e-lift{margin:auto;width:min(520px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;border:1px solid #2b3b57;border-radius:20px;background:#17233a;color:#e8eef8;padding:18px}
+.e-lift::backdrop{background:rgba(5,10,20,.65)}
+.e-lift #liftClose{border:1px solid #2b3b57;background:none;border-radius:10px;padding:8px 14px;font-weight:700;min-height:40px}
+.e-lift ul{list-style:none;display:grid;gap:8px;margin:14px 0}
+.e-lift li{border:1px solid #2b3b57;border-radius:12px;padding:11px 13px;display:grid;gap:3px;font-size:14px;color:#d5e1f3}
+.e-lift li div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.e-lift li strong{font-size:16px;color:#fff}
+.e-lift em{font-style:normal;font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:#2b3b57;color:#d5e1f3}
+.e-lift em.ok{background:#12402f;color:#6fe0b3}.e-lift em.mid{background:#35290f;color:#f2bd57}.e-lift em.bad{background:#3b1d27;color:#ff9a9f}
 .e-gearlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .e-gearlist button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #2b3b57;background:#111d31;border-radius:14px;padding:10px 12px;min-height:56px;font-size:15px;font-weight:600;word-break:keep-all}
 .e-gearlist i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #6b7a92;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;line-height:1}
@@ -424,6 +440,8 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
   .views button{white-space:normal;line-height:1.25}
   .views button span{display:block;font-size:11.5px}
   .e-ready{grid-template-columns:minmax(0,1fr);grid-template-areas:"order" "rmap" "gear" "go" "foot"}
+  .e-rmap .e-map{flex:none;height:420px}
+  .e-rmap .leaflet-control-zoom{display:none}
   .e-rmap .e-map{flex:none;min-height:0}
   .e-gearlist{grid-template-columns:repeat(2,minmax(0,1fr))}
   .e-medic{grid-template-columns:minmax(0,1fr);grid-template-areas:"patient" "ranks" "phone" "map" "api" "foot"}
@@ -480,7 +498,8 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
       <div><dt>신고 내용</dt><dd>갑자기 말이 어눌해지고 한쪽 팔다리에 힘이 없음</dd></div>
       <div><dt>환자</dt><dd>남성 / 60대 · 의식 있음 · 호흡 있음</dd></div>
       <div><dt>신고자</dt><dd>함께 있던 가족</dd></div>
-      <div><dt>현장 위치</dt><dd>서울 송파구 (가상 위치)</dd></div>
+      <div><dt>현장 위치</dt><dd>서울 송파구청 (가상 사건)</dd></div>
+      <div><dt>현장 승강기</dt><dd id="liftLine" aria-live="polite">조회하는 중…</dd></div>
       <div><dt>예상 도착</dt><dd>출동 후 약 6분</dd></div>
       <div><dt id="timerLabel">지령 후 경과</dt><dd class="e-timer" id="readyTimer">00:00</dd></div>
     </dl>
@@ -488,7 +507,7 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
   <section class="e-card e-rmap">
     <div class="e-head"><h2>현장까지 가는 길</h2><span class="e-sub">예상 거리·시간은 가상</span></div>
     <div class="e-map" id="readyMap"></div>
-    <p class="e-note">🚑는 우리 구급차, 빨간색 <b>!</b>는 환자가 있는 현장입니다.</p>
+    <p class="e-note">🚑는 우리 구급차, 빨간색 <b>!</b>는 환자가 있는 현장입니다. <b>!</b>를 누르면 승강기 정보가 열리고 닫힙니다.</p>
   </section>
   <section class="e-card e-gear">
     <div class="e-head"><h2>출동 전 장비 점검</h2><span class="e-level calm" id="gearCount" aria-live="polite"></span></div>
@@ -498,7 +517,12 @@ body[data-view=ready] .e-ready,body[data-view=medic] .e-medic,body[data-view=er]
     <button type="button" id="depart">출동하기</button>
     <p class="e-note" id="departNote" aria-live="polite"></p>
   </div>
-  <p class="e-foot">출동 지령, 위치, 시간은 모두 <b>가상</b>입니다.</p>
+  <p class="e-foot">출동 지령, 위치, 시간은 모두 <b>가상</b>이고 실제 사건이 아닙니다. 승강기 정보만 한국승강기안전공단 공공데이터입니다.</p>
+  <dialog class="e-lift" id="liftDialog" aria-labelledby="liftTitle">
+    <div class="e-head"><h2 id="liftTitle">현장 승강기</h2><button type="button" id="liftClose">닫기</button></div>
+    <ul id="liftList"></ul>
+    <p class="e-note">들것은 길이 190cm, 등받이를 세우면 150cm, 폭 55cm로 <b>가정</b>해 승강기 깊이·문 폭과 비교했습니다. 함께 타는 대원의 자리는 계산하지 않았고, 운행 상태는 실시간이 아닐 수 있어 현장에서 확인해야 합니다. 자료: 한국승강기안전공단</p>
+  </dialog>
 </div>
 
 <div class="e-view e-medic" id="medicView">
@@ -949,7 +973,7 @@ function kakaoKit(){
         fit(points, pad){
           const bounds = new kakao.maps.LatLngBounds();
           points.forEach(p => bounds.extend(ll(p)));
-          m.setBounds(bounds, pad, pad, pad, pad);
+          m.setBounds(bounds, ...(Array.isArray(pad) ? pad : [pad, pad, pad, pad]));
         },
         resize(){ m.relayout(); },
         onTap(f){ kakao.maps.event.addListener(m, 'click', e => f([e.latLng.getLat(), e.latLng.getLng()])); },
@@ -989,7 +1013,7 @@ function leafletKit(){
       }).on('tileload', onLoad).addTo(m);
       return {
         /* animate:false — 창 크기가 바뀔 때 경로 선과 병원 표시가 어긋나 보이지 않게 함 */
-        fit(points, pad){ m.fitBounds(L.latLngBounds(points), {padding:[pad, pad], animate:false}); },
+        fit(points, pad){ const [t, r, b, l] = Array.isArray(pad) ? pad : [pad, pad, pad, pad]; m.fitBounds(L.latLngBounds(points), {paddingTopLeft:[l, t], paddingBottomRight:[r, b], animate:false}); },
         resize(){ m.invalidateSize(); },
         onTap(f){ m.on('click', e => f([e.latlng.lat, e.latlng.lng])); },
         marker(pos, html, title, onClick){
@@ -1251,7 +1275,7 @@ if (/^https?:$/.test(location.protocol)){
 (() => {
 const el = id => document.getElementById(id);
 const COLORS = ['#35c48b', '#ff6b72', '#e8eef8'];
-const ME = [37.5150,127.1000];
+const ME = [37.5146,127.1060];   // 가상 사건 현장: 송파구청
 const OTHERS = [[37.5480,127.0720],[37.5630,127.0150]];   // 다른 구급차
 const HOSP = [
   {id:'asan',  name:'서울아산병원',         beds:undefined, hpid:'A1100009', depts:['신경과','신경외과','뇌졸중센터'], pos:[37.5267,127.1083]},
@@ -1304,27 +1328,27 @@ function schematic(points){
       <text x="${x(p.pos)}" y="${y(p.pos) + (p.above ? -25 : 34)}" text-anchor="middle" font-size="13" fill="#e8eef8">${p.label}</text>`).join('')}
   </svg>`;
 }
-function drawMap(id, points){
+function drawMap(id, points, pad = 36){
   const box = el(id);
   let m = maps[id];
   if (!m){
     box.innerHTML = '<div class="e-pic"></div><div class="e-real"></div>';
     m = maps[id] = {points:[]};
   }
-  m.points = points;
+  m.points = points; m.pad = pad;
   box.querySelector('.e-pic, svg').outerHTML = schematic(points);
   if (!mapKit) return;
   if (!m.map){
     m.map = mapKit.create(box.querySelector('.e-real'), () => box.classList.add('live'));
     m.markers = [];
     if (id === 'medicMap') m.map.onTap(pos => { if (place === 'pick') moveTo('pick', pos); });   // '임의 지정'일 때만 누른 곳으로 옮김
-    m.fit = () => m.map.fit(m.points.map(p => p.pos), 36);
-    new ResizeObserver(() => { if (box.offsetWidth){ m.map.resize(); m.fit(); } }).observe(box);
+    m.fit = () => m.map.fit(m.points.map(p => p.pos), m.pad);
+    new ResizeObserver(() => { if (box.offsetWidth){ m.map.resize(); m.fit(); if (id === 'readyMap') placeBubble(); } }).observe(box);
   }
   m.markers.forEach(x => x.remove());
   if (box.offsetWidth) m.map.resize();
   m.fit();   // 표시를 올리기 전에 지도 중심을 먼저 정함
-  m.markers = points.map(p => m.map.marker(p.pos, `<div class="e-pin" style="background:${p.color};color:${p.ink || '#fff'}">${p.mark}</div>`, p.label));
+  m.markers = points.map(p => m.map.marker(p.pos, `<div class="e-pin" style="background:${p.color};color:${p.ink || '#fff'}">${p.mark}${p.extra || ''}</div>`, p.extra ? '' : p.label, p.onTap));
 }
 
 /* ── ⓪ 구급대 화면(출동전) ── */
@@ -1360,10 +1384,86 @@ el('depart').onclick = () => {
   }
   go('medic');
 };
-const readyMap = () => drawMap('readyMap', [
-  {pos:BASE, color:'#3570dc', mark:'🚑', label:'우리 구급차'},
-  {pos:ME, color:'#cf3a47', mark:'!', label:'환자 현장', above:true}
-]);
+/* 현장 승강기: 건물 이름으로 공공데이터를 조회해, 들것이 들어갈 수 있는지 현장 표시 위 말풍선으로 보여줌 */
+const SITE = {name:'송파구청', sido:'서울', sigungu:'송파구'};
+const COT = {long:1900, folded:1500, width:550};   // 들것 크기(mm). 팀이 정한 가정
+const GRADE = {flat:['ok','눕힌 채 들어갈 수 있음'], fold:['mid','등받이를 세우면 들어갈 수 있음'], no:['bad','들것은 어려움'], unknown:['off','크기 정보 없음'], stop:['off','운행 중이 아님']};
+const ORDER = Object.keys(GRADE);
+let lifts = null, liftFail = false, bubbleOpen = true;
+const safe = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const floors = l => l.shuttleSection ? safe(l.shuttleSection).replace('-', '~') + '층' : '운행 층 정보 없음';
+const size = l => l.w && l.d ? `폭 ${l.w / 10} × 깊이 ${l.d / 10}cm` : '크기 정보 없음';
+function gradeOf(l){
+  if (l.elvtrSttsNm !== '운행중') return 'stop';
+  if (!l.w || !l.d || !l.door) return 'unknown';
+  if (Math.min(l.w, l.door) < COT.width || l.d < COT.folded) return 'no';
+  return l.d >= COT.long ? 'flat' : 'fold';
+}
+async function loadLifts(){
+  liftFail = false; lifts = null; showLifts();
+  try{
+    const res = await fetch(`${BEDS_SERVER}/api/elevator?${new URLSearchParams(SITE)}`, {referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10000)});
+    if (!res.ok) throw 0;
+    const mm = v => +v >= 500 ? +v : 0;   // 비었거나 단위가 이상한 값은 '정보 없음'으로
+    lifts = (await res.json()).items
+      .filter(l => l.buldNm === SITE.name && !/에스컬|무빙|자동차|휠체어|소형화물|덤웨이터/.test(l.elvtrKindNm))
+      .map(l => ({...l, w:mm(l.carWidth), d:mm(l.carInLength), door:mm(l.doorWidth)}))
+      .map(l => ({...l, grade:gradeOf(l)}))
+      .sort((a, b) => ORDER.indexOf(a.grade) - ORDER.indexOf(b.grade) || b.d - a.d || b.w - a.w);
+  }catch(err){ liftFail = true; }
+  showLifts();
+}
+function liftBubble(){
+  if (!bubbleOpen) return '';
+  const best = lifts?.[0], good = lifts?.filter(l => l.grade === 'flat' || l.grade === 'fold') || [];
+  const body = liftFail ? '<b>승강기 정보를 불러오지 못했어요</b><button type="button" data-lift="retry">다시 조회</button>'
+    : !lifts ? '<b>현장 승강기를 조회하는 중…</b>'
+    : !best ? '<b>등록된 승강기가 없어요</b><span>계단 이송을 준비하세요.</span>'
+    : `<b class="${GRADE[best.grade][0]}">${GRADE[best.grade][1]}</b>
+       <span>${good.length ? `추천: <strong>${safe(best.installationPlace)}</strong> · ${floors(best)}` : '계단 이송도 준비하세요.'}</span>
+       <span>승강기 ${lifts.length}대 중 들것 가능 ${good.length}대</span>
+       <button type="button" data-lift="more">승강기 모두 보기</button>`;
+  return `<div class="e-bubble"><small>${SITE.name} 승강기</small>${body}</div>`;
+}
+function showLifts(){
+  const n = lifts?.filter(l => l.grade === 'flat' || l.grade === 'fold').length;
+  el('liftLine').textContent = liftFail ? '정보를 불러오지 못함' : !lifts ? '조회하는 중…' : !lifts.length ? '등록된 승강기 없음'
+    : `${lifts.length}대 중 들것 가능 ${n}대` + (n ? ` (추천 ${lifts[0].installationPlace})` : '');
+  el('liftTitle').textContent = `${SITE.name} 승강기 ${lifts?.length ?? 0}대`;
+  el('liftList').innerHTML = (lifts || []).map(l => `<li><div><strong>${safe(l.installationPlace)}</strong><em class="${GRADE[l.grade][0]}">${GRADE[l.grade][1]}</em></div>
+    <span>${floors(l)} · ${size(l)}${l.door ? ` · 문 폭 ${l.door / 10}cm` : ''}${l.ratedCap > 0 ? ` · 정원 ${safe(l.ratedCap)}명` : ''}</span>
+    <span>${safe(l.elvtrSttsNm)}${expired(l) ? ' · 자료상 검사 기한이 지남' : ''}</span></li>`).join('');
+  readyMap();
+}
+const expired = l => /^\d{8}$/.test(l.applcEnDt) && l.applcEnDt < new Date().toLocaleDateString('sv-SE').replaceAll('-', '');
+const readyMap = () => {
+  drawMap('readyMap', [
+    {pos:BASE, color:'#3570dc', mark:'🚑', label:'우리 구급차'},
+    {pos:ME, color:'#cf3a47', mark:'!', label:'환자 현장', above:true, extra:liftBubble(), onTap:tapSite}
+  ], bubbleOpen ? [215, 36, 36, 36] : 36);
+  placeBubble();
+};
+function tapSite(e){
+  const act = (e.originalEvent || e).target.closest?.('[data-lift]')?.dataset.lift;
+  if (act === 'more') return el('liftDialog').showModal();
+  if (act === 'retry') return loadLifts();
+  if ((e.originalEvent || e).target.closest?.('.e-bubble')) return;
+  bubbleOpen = !bubbleOpen;
+  readyMap();
+}
+/* 말풍선이 지도 옆으로 잘리지 않게 좌우로 밀어 줌 */
+function placeBubble(){
+  requestAnimationFrame(() => {
+    const b = el('readyMap').querySelector('.e-bubble');
+    if (!b) return;
+    b.style.setProperty('--dx', '0px');
+    const box = el('readyMap').getBoundingClientRect(), r = b.getBoundingClientRect();
+    const dx = r.left < box.left + 8 ? box.left + 8 - r.left : r.right > box.right - 8 ? box.right - 8 - r.right : 0;
+    b.style.setProperty('--dx', `${dx}px`);
+  });
+}
+el('liftClose').onclick = () => el('liftDialog').close();
+el('liftDialog').onclick = e => { if (e.target === el('liftDialog')) el('liftDialog').close(); };
 
 /* ── ① 구급대 화면 ── */
 const chips = (box, items, on, pick) => {
@@ -1797,7 +1897,7 @@ const watcher = new IntersectionObserver(entries => {
 setLive(true);
 
 ready();
-readyMap();
+loadLifts();
 medic();
 er();
 document.addEventListener('mapready', () => { redrawMap = true; readyMap(); medic(); er(); });
