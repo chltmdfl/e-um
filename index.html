@@ -5,9 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이음 E-UM 응급 이송 도우미</title>
 <meta name="claude:search" content="이음(E-UM)은 응급환자를 지금 치료할 수 있는 병원으로 연결하는 과정을 점수로 보여주는 학생 시연용 화면이다. 상황 버튼과 조절 막대를 움직이면 구급대원 앱, 지도, 점수 근거가 함께 바뀌고, 가상 도시의 이송 통계를 볼 수 있다. 모든 병원과 수치는 가상이다.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
+/* 글씨체: 기기에 설치된 Apple 산돌고딕 Neo → 없으면 닮은 무료 글씨체 Pretendard (폰트 파일은 올리지 않음) */
+@font-face{font-family:"EUM Gothic";font-weight:200;src:local("AppleSDGothicNeo-UltraLight"),local("AppleSDGothicNeoUL00"),local("AppleSDGothicNeoUL")}
+@font-face{font-family:"EUM Gothic";font-weight:300;src:local("AppleSDGothicNeo-Light"),local("AppleSDGothicNeoL00"),local("AppleSDGothicNeoL")}
+@font-face{font-family:"EUM Gothic";font-weight:400;src:local("AppleSDGothicNeo-Regular"),local("AppleSDGothicNeoR00"),local("AppleSDGothicNeoR")}
+@font-face{font-family:"EUM Gothic";font-weight:500;src:local("AppleSDGothicNeo-Medium"),local("AppleSDGothicNeoM00"),local("AppleSDGothicNeoM")}
+@font-face{font-family:"EUM Gothic";font-weight:600;src:local("AppleSDGothicNeo-SemiBold"),local("AppleSDGothicNeoSB00"),local("AppleSDGothicNeoSB")}
+@font-face{font-family:"EUM Gothic";font-weight:700;src:local("AppleSDGothicNeo-Bold"),local("AppleSDGothicNeoB00"),local("AppleSDGothicNeoB")}
+@font-face{font-family:"EUM Gothic";font-weight:800;src:local("AppleSDGothicNeo-ExtraBold"),local("AppleSDGothicNeoEB00"),local("AppleSDGothicNeoEB")}
+@font-face{font-family:"EUM Gothic";font-weight:900;src:local("AppleSDGothicNeo-Heavy"),local("AppleSDGothicNeoH00"),local("AppleSDGothicNeoH")}
 /* 배치: 상단 바(상황 버튼) + 왼쪽 38% 스마트폰, 오른쪽 62% 상황판. 900px 미만은 탭 전환 */
 :root{
   --c-deep:#063b2c; --c-green:#3ddc84; --c-white:#ffffff;
@@ -16,7 +25,7 @@
   --brand:#0061a3; --brand-soft:#e2f5f4;
   --good:#0a7a52; --good-soft:#e2f4ec; --warn:#925a00; --warn-soft:#fdf0d5; --bad:#bf2b34; --bad-soft:#fce8e9;
   --shadow:0 1px 2px rgba(16,29,46,.05),0 10px 28px rgba(16,29,46,.07);
-  --font:"IBM Plex Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font:"EUM Gothic","Apple SD Gothic Neo","Pretendard Variable","Malgun Gothic",sans-serif;
   --level:var(--good); --level-soft:var(--good-soft);
 }
 body[data-level=warn]{--level:var(--warn);--level-soft:var(--warn-soft)}
@@ -535,6 +544,51 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
 .e-circle{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
 .sev-high{border-color:rgba(255,255,255,.5)!important}
 .sev-mid{border-color:rgba(61,220,132,.5)!important}
+/* 글씨 단계: 1 핵심(흰색·굵게) → 2 내용(조금 연하게) → 3 이름표·설명(더 연하고 얇게) */
+:root{--t1:#fff;--t2:rgba(255,255,255,.88);--t3:rgba(255,255,255,.74);--d2:rgba(6,59,44,.78)}
+.e-view,.e-lift{font-weight:500;color:var(--t2);letter-spacing:-.01em}
+.brand b{font-weight:800}.brand span{font-weight:400;color:var(--t3)}
+.views button{font-weight:500;color:var(--t2)}.views button[aria-pressed=true]{font-weight:700;color:var(--t1)}
+.e-view h2,.e-lift h2{font-weight:800;color:var(--t1);font-size:16px}
+.e-view h3{font-weight:700;color:var(--t1)}
+.e-sub,.e-note,.e-foot,.e-view small{font-weight:400;color:var(--t3)}
+.e-foot{color:var(--t2)}
+.e-order dt,.e-vitals dt,.e-patient .e-vitals dt{font-weight:400;color:var(--t3)}
+.e-order dd{font-weight:600;color:var(--t1)}
+.e-vitals dd{font-weight:800;color:var(--t1)}
+.e-level{font-weight:700}
+.e-suspect b{font-weight:800;color:var(--t1)}
+.e-gearlist button{font-weight:500;color:var(--t2)}.e-gearlist button[aria-pressed=true]{font-weight:700;color:var(--t1)}
+.e-gobox button,.e-decide button{font-weight:800}
+.e-view .e-chips button{font-weight:500}.e-view .e-chips button[aria-pressed=true]{font-weight:700}
+.e-circle i{font-weight:900}
+.e-circle strong{font-weight:800}
+.e-circle span{font-weight:500;color:color-mix(in srgb,var(--c) 90%,transparent)}
+.e-circle em{font-weight:400}
+.e-circle small{font-weight:400}
+.e-notes summary{font-weight:600;color:var(--t2)}.e-notes li b{font-weight:700;color:var(--t1)}
+.e-screen{font-weight:600;color:var(--t1)}
+.e-keys button{font-weight:700}
+.e-apilist li{font-weight:400;color:var(--t3)}
+.e-apilist strong{font-weight:700;color:var(--t1)}
+.e-apilist b{font-weight:800}
+.e-count span{font-weight:500;color:var(--t2)}.e-count b{font-weight:800;color:var(--t1)}
+.e-list button b{font-weight:700;color:var(--t1)}
+.e-list button span{font-weight:400;color:var(--t2)}.e-list button .e-vline{font-weight:400;color:var(--t3)}
+.e-symptoms{font-weight:500}.e-symptoms b{font-weight:800;color:var(--t1)}
+.e-lift li{font-weight:400;color:var(--t2)}.e-lift li strong{font-weight:800;color:var(--t1)}
+.e-near{font-weight:500}.e-near b{font-weight:800}
+.e-bubble b{font-weight:800}.e-view .e-bubble small{font-weight:500;color:var(--d2)}
+/* 승강기 말풍선: 뒤의 지도가 흐리게 비치는 반투명 */
+.e-bubble{background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0) 40%),rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(9px) saturate(1.3);backdrop-filter:blur(9px) saturate(1.3)}
+.e-bubble::after{bottom:-9px;width:18px;height:9px;margin-left:-9px;transform:none;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.e-view .e-bubble small{color:var(--c-deep)}
+/* 지도에서 누를 수 있는 병원 번호와 이름표 자리 */
+.e-pin.tap{cursor:pointer}.e-map.picking .e-real .e-pin.tap{cursor:pointer!important}
+.e-near{transform:translate(calc(-50% + var(--dx,0px)),var(--dy,0px))}
+@media (max-width:899px){.e-near{white-space:normal;width:max-content;max-width:158px}}
+.e-near.right,.e-near.left{top:50%;bottom:auto;left:38px;transform:translateY(-50%)}
+.e-near.left{left:auto;right:38px}
 </style>
 </head>
 <body data-view="ready" data-tab="app" data-level="good" class="night">
@@ -572,7 +626,7 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
       <div><dt>신고 내용</dt><dd>갑자기 말이 어눌해지고 한쪽 팔다리에 힘이 없음</dd></div>
       <div><dt>환자</dt><dd>남성 / 60대 · 의식 있음 · 호흡 있음</dd></div>
       <div><dt>신고자</dt><dd>함께 있던 가족</dd></div>
-      <div><dt>현장 위치</dt><dd>서울 송파구청 (가상 사건)</dd></div>
+      <div><dt>현장 위치</dt><dd>서울 송파구청</dd></div>
       <div><dt>현장 승강기</dt><dd id="liftLine" aria-live="polite">조회하는 중…</dd></div>
       <div><dt>예상 도착</dt><dd>출동 후 약 6분</dd></div>
       <div><dt id="timerLabel">지령 후 경과</dt><dd class="e-timer" id="readyTimer">00:00</dd></div>
@@ -604,7 +658,7 @@ body:not([data-view=ai])::before{content:'';position:fixed;inset:-12vmax;z-index
     <div class="e-head"><h2>주변 대학병원 지도</h2><div class="e-chips" id="rangeChips" role="group" aria-label="병원 탐색 범위"></div></div>
     <div class="e-pick" id="pickBox" hidden><span id="pickNote" aria-live="polite"></span><div class="e-chips" id="quick" role="group" aria-label="구급차 위치 바로 고르기"></div></div>
     <div class="e-map" id="medicMap"></div>
-    <p class="e-note">숫자는 1·2·3순위 병원, 초록 바탕 🚑는 우리 구급차, 흰 바탕 🚑는 다른 구급차입니다.</p>
+    <p class="e-note">숫자는 1·2·3순위 병원이고, 누르면 그 병원까지 가는 길을 안내해요. 초록 바탕 🚑는 우리 구급차, 흰 바탕 🚑는 다른 구급차입니다.</p>
   </section>
 
   <section class="e-card e-patient">
@@ -1430,12 +1484,12 @@ function drawMap(id, points, pad = 36){
     m.markers = [];
     if (id === 'medicMap') m.map.onTap(pos => { if (place === 'pick') moveTo('pick', pos); });   // '임의 지정'일 때만 누른 곳으로 옮김
     m.fit = () => m.map.fit([...m.points.filter(p => !p.far).map(p => p.pos), ...(m.lines || [])], m.pad);   // far: 화면 범위를 정할 때 빼는 표시
-    new ResizeObserver(() => { if (box.offsetWidth){ m.map.resize(); m.fit(); if (id === 'readyMap') placeBubble(); } }).observe(box);
+    new ResizeObserver(() => { if (box.offsetWidth){ m.map.resize(); m.fit(); id === 'readyMap' ? placeBubble() : placeTag(); } }).observe(box);
   }
   m.markers.forEach(x => x.remove());
   if (box.offsetWidth) m.map.resize();
   m.fit();   // 표시를 올리기 전에 지도 중심을 먼저 정함
-  m.markers = points.map(p => m.map.marker(p.pos, `<div class="e-pin" style="background:${p.color};color:${p.ink || '#fff'}">${p.mark}${p.extra || ''}</div>`, p.extra ? '' : p.label, p.onTap));
+  m.markers = points.map(p => m.map.marker(p.pos, `<div class="e-pin${p.onTap ? ' tap' : ''}" style="background:${p.color};color:${p.ink || '#fff'}">${p.mark}${p.extra || ''}</div>`, p.extra ? '' : p.label, p.onTap));
 }
 
 /* ── ⓪ 구급대 화면(출동전) ── */
@@ -1631,20 +1685,61 @@ async function loadSpots(region){
 const tagUp = h => here[0] < h.pos[0];   // 구급차가 남쪽에 있으면 이름표를 위에 둬 경로 선을 가리지 않게 함
 const nearTag = h => `<span class="e-near${tagUp(h) ? ' up' : ''}">가장 가까운 병원<b>${h.name.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)}</b>${h.km.toFixed(1)}km</span>`;
 
-/* 우리 구급차에서 1·2·3순위 병원까지 가는 길. 1순위는 진하게, 2·3순위는 연하게.
+/* 지도에서 누른 병원의 경로 안내. 누르기 전에는 1순위를 안내 */
+let guide = null;   // 누른 병원의 hpid
+const guided = () => ranked.find(h => h.hpid === guide) || null;
+function guideTo(h){ guide = h.hpid; redrawMap = true; setTimeout(renderRanks); }
+/* 경로 선을 따라 잰 거리(km) */
+const roadKm = h => [here, ...(h.path || []), h.pos].reduce((sum, p, i, all) => i ? sum + distance(all[i - 1], p) : 0, 0);
+const guideTag = h => `<span class="e-near${tagUp(h) ? ' up' : ''}">${ranked.indexOf(h) + 1}순위 경로 안내<b>${h.name.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)}</b>${h.path ? '도로' : '직선'} ${roadKm(h).toFixed(1)}km · 이동 ${mins(h.move)}${h.road ? '' : ' 추정'}</span>`;
+/* 이름표가 다른 병원 번호를 가리거나 지도 밖으로 나가면 위·아래·옆 중 나은 쪽으로 옮김 */
+function placeTag(){
+  const place = () => {
+    const box = el('medicMap'), tag = box.querySelector('.e-near');
+    if (!tag || !box.offsetWidth) return;
+    const area = box.getBoundingClientRect();
+    const pins = [...box.querySelectorAll('.e-pin, .leaflet-control-zoom')].map(p => p.getBoundingClientRect());
+    const first = tag.dataset.side ||= tag.classList.contains('up') ? 'up' : '';
+    const put = ([side, dx, dy = 0]) => { tag.className = `e-near ${side}`; tag.style.setProperty('--dx', `${dx}px`); tag.style.setProperty('--dy', `${dy}px`); };
+    const corner = (right, bottom) => {   // 자리가 없을 때: 지도 구석
+      put(['', 0]);
+      const r = tag.getBoundingClientRect();
+      return ['', right ? area.right - 8 - r.right : area.left + 8 - r.left, bottom ? area.bottom - 24 - r.bottom : area.top + 8 - r.top];
+    };
+    const slide = (side, dir) => {   // 위·아래에 둔 채 좌우로 비켜난 자리 (지도 안에서만)
+      put([side, 0]);
+      const r = tag.getBoundingClientRect(), far = r.width / 2 - 16;
+      return [side, dir > 0 ? Math.min(far, area.right - 6 - r.right) : Math.max(-far, area.left + 6 - r.left)];
+    };
+    const cost = spot => {
+      put(spot);
+      const r = tag.getBoundingClientRect();
+      const out = r.left < area.left || r.right > area.right || r.top < area.top || r.bottom > area.bottom;
+      return (out ? 10 : 0) + pins.filter(p => p.left < r.right && p.right > r.left && p.top < r.bottom && p.bottom > r.top).length;
+    };
+    const other = first ? '' : 'up';
+    const spots = [[first, 0], [other, 0], ['right', 0], ['left', 0], slide(first, 1), slide(first, -1), slide(other, 1), slide(other, -1), corner(1, 0), corner(1, 1), corner(0, 1)], costs = spots.map(cost);
+    put(spots[costs.indexOf(Math.min(...costs))]);
+  };
+  requestAnimationFrame(place); setTimeout(place, 400);   // 지도가 자리를 잡은 뒤 한 번 더
+}
+
+/* 우리 구급차에서 1·2·3순위 병원까지 가는 길. 안내 중인 병원은 진하게, 나머지는 연하게.
    실선은 도로 경로(카카오 길찾기, 안 되면 OpenStreetMap 도로), 점선은 둘 다 못 받았을 때의 직선 */
 let routeLines = [], routesShown = '';
 function drawRoutes(){
   const m = maps.medicMap?.map;
   if (!m) return;
-  const key = here.join() + ranked.map(h => `|${h.hpid}${h.path ? h.path.length + h.path.join() : ''}`).join('');
-  if (key === routesShown) return;
+  const to = guided() || ranked[0];
+  const key = here.join() + (to?.hpid || '') + ranked.map(h => `|${h.hpid}${h.path ? h.path.length + h.path.join() : ''}`).join('');
+  if (key === routesShown) return placeTag();
   routesShown = key;
   routeLines.forEach(l => l.remove());
   maps.medicMap.lines = ranked.flatMap(h => h.path || []);
   maps.medicMap.fit();   // 경로가 화면에 다 들어오게
-  routeLines = ranked.map((h, i) => [i, h.path ? [here, ...h.path, h.pos] : [here, h.pos], !h.path]).reverse()   // 1순위를 맨 위에
-    .map(([i, path, dash]) => m.route(path, {color:DEEP, weight:i ? 5 : 7, opacity:i ? .35 : .95, dash}));
+  routeLines = [...ranked.filter(h => h !== to), ...(to ? [to] : [])]   // 안내 중인 경로를 맨 위에
+    .map(h => m.route(h.path ? [here, ...h.path, h.pos] : [here, h.pos], {color:DEEP, weight:h === to ? 7 : 5, opacity:h === to ? .95 : .35, dash:!h.path}));
+  placeTag();
 }
 function renderRanks(){
   const before = ranked.map(h => h.id).join();
@@ -1667,17 +1762,19 @@ function renderRanks(){
   el('sendInfo').disabled = calling || !ranked[pick - 1];
   el('dial').onclick = () => { if (ranked[pick - 1]) call(ranked[pick - 1]); };
 
-  const near = nearestHospital(), nearKey = near ? near.hpid : '';
+  const near = nearestHospital(), to = guided();
+  const tagOf = h => to ? (h.hpid === to.hpid ? guideTag(to) : '') : h.hpid === near?.hpid ? nearTag(near) : '';   // 이름표는 한 곳에만
+  const nearKey = (near ? near.hpid : '') + (to ? guideTag(to) : '');
   if (nearKey === nearShown && before === ranked.map(h => h.id).join() && maps.medicMap?.points.length && !redrawMap) return drawRoutes();   // 순위가 그대로면 지도는 두기
   redrawMap = false;
   nearShown = nearKey;
   drawMap('medicMap', [
     {pos:here, color:GREEN, ink:DEEP, mark:'🚑', label:'우리 구급차', above:false},
     ...OTHERS.map((pos, i) => ({pos, color:WHITE, ink:DEEP, mark:'🚑', label:`다른 구급차 ${i + 1}`, far:ranked.length > 0})),
-    ...ranked.map((h, i) => ({pos:h.pos, color:PINS[i][0], ink:PINS[i][1], mark:i + 1, label:h.name, above:h.id === 'asan', extra:near?.hpid === h.hpid ? nearTag(near) : ''})),
+    ...ranked.map((h, i) => ({pos:h.pos, color:PINS[i][0], ink:PINS[i][1], mark:i + 1, label:h.name, above:h.id === 'asan', extra:tagOf(h), onTap:() => guideTo(h)})),
     /* 1·2·3순위 병원이 가장 가까우면 그 표시에 이름표만 붙임 */
-    ...(near && !ranked.some(h => h.hpid === near.hpid) ? [{pos:near.pos, color:WHITE, ink:DEEP, mark:'H', label:near.name, extra:nearTag(near)}] : [])
-  ], near ? (tagUp(near) ? [88, 84, 36, 84] : [36, 84, 88, 84]) : 36);   // 이름표가 지도 끝에서 잘리지 않게 여백을 둠
+    ...(near && !ranked.some(h => h.hpid === near.hpid) ? [{pos:near.pos, color:WHITE, ink:DEEP, mark:'H', label:near.name, extra:tagOf(near)}] : [])
+  ], near || to ? (tagUp(to || near) ? [88, 84, 36, 84] : [36, 84, 88, 84]) : 36);   // 이름표가 지도 끝에서 잘리지 않게 여백을 둠
   drawRoutes();
 }
 
@@ -1723,7 +1820,7 @@ async function loadRoute(moved){
   routeAt = Date.now();
   composeTop();
   const asked = HOSP;
-  if (moved){ useDistance(); redrawMap = true; recommend(); }
+  if (moved){ guide = null; useDistance(); redrawMap = true; recommend(); }   // 위치가 바뀌면 다시 1순위부터 안내
   note.textContent = '이동시간: 도로 시간을 조회하는 중…';
   let minutes = [], paths = [], by = [];
   try{
